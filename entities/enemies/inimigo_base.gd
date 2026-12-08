@@ -41,6 +41,20 @@ var attack_anim_timer: float = 0.0
 var attack_anim_total: float = 0.65
 var hurt_anim_timer: float = 0.0
 var rooted_timer: float = 0.0
+var _armadura_pre_jiboia: int = 0
+var _armadura_quebrada_jiboia: bool = false
+var hemorragia_timer: float = 0.0
+var hemorragia_dps: float = 4.0
+var veneno_timer: float = 0.0
+var veneno_dps: float = 7.0
+var queimadura_timer: float = 0.0
+var queimadura_dps: float = 5.0
+var lentidao_timer: float = 0.0
+var lentidao_fator: float = 0.45
+var enredamento_timer: float = 0.0
+var atordoado_timer: float = 0.0
+var ultimo_contexto_ataque: Dictionary = {}
+var ultimo_resultado_ataque: Dictionary = {}
 var investigate_wait: float = 0.0
 var shot_flash_target: Vector2 = Vector2.ZERO
 var shot_flash_timer: float = 0.0
@@ -192,10 +206,65 @@ func _update_dir_from_vec(vec: Vector2) -> void:
 		last_dir_row = 0 if vec.y > 0.0 else 2
 
 
-func apply_jiboia_root(duration: float) -> void:
-	rooted_timer = maxf(rooted_timer, duration)
+func apply_jiboia_root(duration: float = 5.5) -> void:
+	if not _armadura_quebrada_jiboia:
+		_armadura_pre_jiboia = armadura
+		_armadura_quebrada_jiboia = true
 	armadura = 0
+	rooted_timer = maxf(rooted_timer, duration)
 	queue_redraw()
+
+
+func obter_velocidade_efetiva() -> float:
+	if rooted_timer > 0.0 or enredamento_timer > 0.0 or atordoado_timer > 0.0:
+		return 0.0
+	if lentidao_timer > 0.0:
+		return move_speed * (1.0 - clampf(lentidao_fator, 0.1, 0.7))
+	return move_speed
+
+
+func aplicar_efeito_combate(efeito_id: String, duracao: float, intensidade: float = 0.0) -> void:
+	var ef_norm: String = CombateRegras.normalizar_efeito_id(efeito_id)
+	var dur_val: float = maxf(0.1, duracao)
+	var rotulo_fx: String = ""
+	var cor_fx: Color = Color(0.95, 0.85, 0.45)
+
+	match ef_norm:
+		"hemorragia":
+			hemorragia_timer = maxf(hemorragia_timer, dur_val)
+			hemorragia_dps = intensidade if intensidade > 0.0 else 4.0
+			rotulo_fx = "HEMORRAGIA"
+			cor_fx = Color(0.95, 0.22, 0.22)
+		"veneno":
+			veneno_timer = maxf(veneno_timer, dur_val)
+			veneno_dps = intensidade if intensidade > 0.0 else 7.0
+			rotulo_fx = "VENENO"
+			cor_fx = Color(0.45, 0.92, 0.32)
+		"queimadura":
+			queimadura_timer = maxf(queimadura_timer, dur_val)
+			queimadura_dps = intensidade if intensidade > 0.0 else 5.0
+			rotulo_fx = "QUEIMADURA"
+			cor_fx = Color(1.0, 0.48, 0.14)
+		"lentidao":
+			lentidao_timer = maxf(lentidao_timer, dur_val)
+			lentidao_fator = clampf(intensidade if intensidade > 0.0 else 0.45, 0.1, 0.7)
+			rotulo_fx = "LENTIDÃO"
+			cor_fx = Color(0.55, 0.78, 0.96)
+		"enredamento":
+			enredamento_timer = maxf(enredamento_timer, dur_val)
+			velocity = Vector2.ZERO
+			rotulo_fx = "ENREDADO"
+			cor_fx = Color(0.48, 0.88, 0.40)
+		"atordoamento":
+			atordoado_timer = maxf(atordoado_timer, dur_val)
+			velocity = Vector2.ZERO
+			rotulo_fx = "ATORDOADO"
+			cor_fx = Color(1.0, 0.88, 0.25)
+		_:
+			return
+
+	if is_inside_tree() and get_tree().current_scene != null:
+		DanoFlutuante.criar(get_tree().current_scene, global_position + Vector2(0, -44), rotulo_fx, cor_fx)
 
 
 func repel_from(origin: Vector2) -> void:
@@ -215,14 +284,14 @@ func reduzir_moral(valor: float) -> void:
 		repel_from(global_position + Vector2.RIGHT)
 
 
-func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO) -> void:
+func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO, ja_mitigado: bool = false) -> void:
 	var is_arrow: bool = (tipo_dano == "projetil")
-	take_damage(quantidade, is_arrow, null)
+	take_damage(quantidade, is_arrow, null, ja_mitigado)
 
 
-func take_damage(amount: float, is_arrow: bool = false, attacker: Node2D = null) -> void:
+func take_damage(amount: float, is_arrow: bool = false, attacker: Node2D = null, ja_mitigado: bool = false) -> void:
 	var final_dmg: float = amount
-	if is_arrow and armor_arrow_reduction > 0.0 and rooted_timer <= 0.0:
+	if not ja_mitigado and is_arrow and armor_arrow_reduction > 0.0 and rooted_timer <= 0.0:
 		final_dmg *= (1.0 - armor_arrow_reduction)
 
 	hp -= final_dmg
@@ -248,6 +317,19 @@ func _physics_process(delta: float) -> void:
 	shot_flash_timer = maxf(0.0, shot_flash_timer - delta)
 	if rooted_timer > 0.0:
 		rooted_timer = maxf(0.0, rooted_timer - delta)
+		if rooted_timer <= 0.0 and _armadura_quebrada_jiboia:
+			armadura = _armadura_pre_jiboia
+			_armadura_quebrada_jiboia = false
+
+	_processar_efeitos_combate(delta)
+	if hp <= 0.0:
+		return
+
+	if atordoado_timer > 0.0:
+		velocity = Vector2.ZERO
+		_update_spritesheet_animation(delta)
+		queue_redraw()
+		return
 
 	if state != State.REPELLING:
 		_scan_for_targets_ia()
@@ -358,17 +440,64 @@ func _update_spritesheet_animation(delta: float) -> void:
 			sprite.frame_coords = Vector2i(0, 0)
 
 
+func _processar_efeitos_combate(delta: float) -> void:
+	if atordoado_timer > 0.0:
+		atordoado_timer = maxf(0.0, atordoado_timer - delta)
+	if enredamento_timer > 0.0:
+		enredamento_timer = maxf(0.0, enredamento_timer - delta)
+	if lentidao_timer > 0.0:
+		lentidao_timer = maxf(0.0, lentidao_timer - delta)
+
+	var dano_dot: float = 0.0
+	if hemorragia_timer > 0.0:
+		hemorragia_timer = maxf(0.0, hemorragia_timer - delta)
+		dano_dot += hemorragia_dps * delta
+	if veneno_timer > 0.0:
+		veneno_timer = maxf(0.0, veneno_timer - delta)
+		dano_dot += veneno_dps * delta
+	if queimadura_timer > 0.0:
+		queimadura_timer = maxf(0.0, queimadura_timer - delta)
+		dano_dot += queimadura_dps * delta
+
+	if dano_dot > 0.0:
+		hp -= dano_dot
+		if hp <= 0.0:
+			TacticalManager.push_log("%s abatido!" % enemy_name)
+			queue_free()
+
+
 func _perform_attack() -> void:
 	if not is_instance_valid(current_target):
 		return
+	if atordoado_timer > 0.0:
+		return
 
-	# Teste climatico de polvora umida para Arcabuzeiros
-	if tipo_id == "arcabuzeiro":
-		var clima: ClimaTatico = get_tree().current_scene.get_node_or_null("ClimaTatico") as ClimaTatico
-		if clima != null and clima.testar_falha_polvora(self):
-			attack_timer = attack_cooldown * 0.85
-			VoiceManager.falar_combate("soldado_portugues", "falha_polvora", 2)
-			return
+	var chovendo: bool = CombateRegras.esta_chovendo_no_combate(self)
+	var atk_dict: Dictionary = {"nome": enemy_name, "tipo_id": tipo_id, "faccao": faction}
+	var tipo_alvo_v: Variant = current_target.get("classe_id")
+	if tipo_alvo_v == null:
+		tipo_alvo_v = current_target.get("tipo_id")
+	var tipo_alvo_s: String = String(tipo_alvo_v) if tipo_alvo_v != null else ""
+	var def_dict: Dictionary = {
+		"nome": String(current_target.name),
+		"tipo_id": tipo_alvo_s,
+		"faccao": "esquadrao" if current_target.is_in_group("esquadrao") else "folclore",
+		"armadura": int(current_target.get("armadura")) if current_target.get("armadura") != null else 0,
+	}
+	var arma_id: String = CombateRegras.escolher_arma_para_distancia(tipo_id, global_position.distance_to(current_target.global_position))
+	var em_cob: bool = bool(current_target.get("em_cobertura")) if current_target.get("em_cobertura") != null else false
+	var ctx_atk: Dictionary = {"chovendo": chovendo, "alvo_em_cobertura": em_cob}
+	ultimo_contexto_ataque = ctx_atk
+	var res: Dictionary = CombateRegras.calcular_ataque(atk_dict, def_dict, arma_id, ctx_atk)
+	ultimo_resultado_ataque = res
+
+	if bool(res.get("falha_polvora", false)):
+		attack_timer = attack_cooldown * 0.85
+		AudioManager.tocar_sfx("falha_polvora", global_position)
+		VoiceManager.falar_combate("soldado_portugues", "falha_polvora", 2)
+		if is_inside_tree() and get_tree().current_scene != null:
+			DanoFlutuante.criar(get_tree().current_scene, global_position + Vector2(0, -30), "PÓLVORA ÚMIDA!", Color(0.55, 0.82, 1.0))
+		return
 
 	attack_timer = attack_cooldown
 	attack_anim_total = 0.68
@@ -376,18 +505,6 @@ func _perform_attack() -> void:
 	shot_flash_target = current_target.global_position
 	shot_flash_timer = 0.18
 	_update_dir_from_vec(current_target.global_position - global_position)
-
-	var atk_dict: Dictionary = {"nome": enemy_name, "tipo_id": tipo_id, "faccao": faction}
-	var def_dict: Dictionary = {
-		"nome": String(current_target.name),
-		"tipo_id": String(current_target.get("classe_id")) if current_target.get("classe_id") != null else String(current_target.get("tipo_id")),
-		"faccao": "esquadrao" if current_target.is_in_group("esquadrao") else "folclore",
-		"armadura": int(current_target.get("armadura")) if current_target.get("armadura") != null else 0,
-	}
-	var arma_id: String = CombateRegras.escolher_arma_para_distancia(tipo_id, global_position.distance_to(current_target.global_position))
-	var em_cob: bool = bool(current_target.get("em_cobertura")) if current_target.get("em_cobertura") != null else false
-	var res: Dictionary = CombateRegras.calcular_ataque(atk_dict, def_dict, arma_id, {"chovendo": false, "alvo_em_cobertura": em_cob})
-	var dano_final: float = float(res.get("dano_final", attack_damage)) if bool(res.get("acertou", true)) else 0.0
 
 	if tipo_id == "arcabuzeiro":
 		CameraJuice.solicitar_tremor(7.0, 0.20)
@@ -398,12 +515,8 @@ func _perform_attack() -> void:
 	elif tipo_id == "boitata":
 		AudioManager.tocar_sfx("fogo_boitata", global_position)
 
-	if dano_final > 0.0:
-		var tipo_dano: String = "fogo" if tipo_id == "boitata" else "fisico"
-		if current_target.has_method("receber_dano"):
-			current_target.call("receber_dano", dano_final, tipo_dano, global_position.direction_to(current_target.global_position))
-		elif current_target.has_method("take_damage"):
-			current_target.call("take_damage", dano_final, false, self)
+	if bool(res.get("acertou", false)):
+		CombateRegras.aplicar_resultado_ataque(self, current_target, res, global_position.direction_to(current_target.global_position))
 
 	if attack_noise_radius > 0.0:
 		TacticalManager.emit_noise(global_position, attack_noise_radius, faction, Color(1.0, 0.45, 0.2, 0.9))
@@ -415,11 +528,12 @@ func _perform_attack() -> void:
 
 
 func _move_along_nav(spd: float) -> void:
-	if rooted_timer > 0.0 or nav_agent == null or nav_agent.is_navigation_finished():
+	if rooted_timer > 0.0 or enredamento_timer > 0.0 or atordoado_timer > 0.0 or nav_agent == null or nav_agent.is_navigation_finished():
 		velocity = Vector2.ZERO
 	else:
+		var vel_mult: float = (1.0 - clampf(lentidao_fator, 0.1, 0.7)) if lentidao_timer > 0.0 else 1.0
 		var dir: Vector2 = global_position.direction_to(nav_agent.get_next_path_position())
-		velocity = dir * spd
+		velocity = dir * (spd * vel_mult)
 		facing_angle = lerp_angle(facing_angle, dir.angle(), 0.14)
 		_update_dir_from_vec(velocity)
 	move_and_slide()

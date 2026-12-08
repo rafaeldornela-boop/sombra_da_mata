@@ -114,7 +114,7 @@ func _configurar_membros_iniciais() -> void:
 	if not ids_str.is_empty():
 		TaticaEsquadrao.guerreiro_selecionado_id = ids_str[0]
 		if TaticaEsquadrao.modo_controle == TaticaEsquadrao.MODO_SUBGRUPOS:
-			TaticaEsquadrao.dividir_esquadrao_meio_a_meio(ids_str)
+			TaticaEsquadrao.atribuir_subgrupos_padrao(ids_str)
 
 
 func _aplicar_visuais_classe(inst: Guerreiro, cls: String) -> void:
@@ -132,13 +132,14 @@ func _aplicar_visuais_classe(inst: Guerreiro, cls: String) -> void:
 
 
 func _conectar_tatica_esquadrao() -> void:
-	TaticaEsquadrao.postura_alterada.connect(_on_postura_tatica_alterada)
-	TaticaEsquadrao.modo_controle_alterado.connect(_on_modo_controle_alterado)
+	if not TaticaEsquadrao.postura_alterada.is_connected(_on_postura_tatica_alterada):
+		TaticaEsquadrao.postura_alterada.connect(_on_postura_tatica_alterada)
+	if not TaticaEsquadrao.modo_controle_alterado.is_connected(_on_modo_controle_alterado):
+		TaticaEsquadrao.modo_controle_alterado.connect(_on_modo_controle_alterado)
 
 
-func _on_postura_tatica_alterada(nova_postura: String, _subgrupo: String) -> void:
-	if nova_postura == TaticaEsquadrao.POSTURA_FURTIVO and not TacticalManager.is_stealth_mode:
-		alternar_modo_furtivo(true)
+func _on_postura_tatica_alterada(_nova_postura: String, _subgrupo: String) -> void:
+	_update_members_speed()
 
 
 func _on_modo_controle_alterado(novo_modo: String) -> void:
@@ -146,24 +147,27 @@ func _on_modo_controle_alterado(novo_modo: String) -> void:
 		var ids_str: Array[String] = []
 		for m: Guerreiro in get_alive_members():
 			ids_str.append(m.guerreiro_id)
-		TaticaEsquadrao.dividir_esquadrao_meio_a_meio(ids_str)
+		TaticaEsquadrao.atribuir_subgrupos_padrao(ids_str)
 		TaticaEsquadrao.subgrupo_ativo = "A"
+		_update_members_speed()
 		TacticalManager.push_log("Modo Subgrupos A/B ativado ([TAB] alterna entre Grupo A e B).")
 	elif novo_modo == TaticaEsquadrao.MODO_INDIVIDUAL and not get_alive_members().is_empty():
 		TaticaEsquadrao.guerreiro_selecionado_id = get_alive_members()[0].guerreiro_id
+		_update_members_speed()
 		TacticalManager.push_log("Modo Individual ativado.")
+	else:
+		_update_members_speed()
 
 
 func alternar_modo_furtivo(forcar_valor: Variant = null) -> void:
-	if forcar_valor is bool:
-		TacticalManager.is_stealth_mode = bool(forcar_valor)
-	else:
-		TacticalManager.is_stealth_mode = not TacticalManager.is_stealth_mode
-	TacticalManager.stealth_changed.emit(TacticalManager.is_stealth_mode)
-	_update_members_speed()
-	if TacticalManager.is_stealth_mode and not get_alive_members().is_empty():
+	var subgrupo_alvo: String = TaticaEsquadrao.obter_subgrupo_alvo_atual()
+	var estava_furtivo: bool = TaticaEsquadrao.obter_postura_ativa() == TaticaEsquadrao.POSTURA_FURTIVO
+	var novo_furtivo: bool = bool(forcar_valor) if (forcar_valor is bool) else (not estava_furtivo)
+	var nova_postura: String = TaticaEsquadrao.POSTURA_FURTIVO if novo_furtivo else TaticaEsquadrao.POSTURA_DEFENSIVO
+	TaticaEsquadrao.definir_postura(nova_postura, subgrupo_alvo)
+	if novo_furtivo and not get_alive_members().is_empty():
 		VoiceManager.falar_combate(get_alive_members()[0].classe_id, "furtivo", 1)
-	TacticalManager.push_log("Postura: FURTIVO (agachado, silencioso)" if TacticalManager.is_stealth_mode else "Postura: CORRIDA (rápido, gera barulho!)")
+	TacticalManager.push_log("Postura (%s): FURTIVO (agachado, silencioso)" % subgrupo_alvo if novo_furtivo else "Postura (%s): CORRIDA (rápido, gera barulho!)" % subgrupo_alvo)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -200,14 +204,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			var mouse_pos: Vector2 = get_global_mouse_position()
 			if mb.button_index == MOUSE_BUTTON_RIGHT:
 				var clicado_en: Node2D = _encontrar_inimigo_em(mouse_pos, 42.0)
-				if clicado_en != null and TaticaEsquadrao.postura_grupo_a == TaticaEsquadrao.POSTURA_FOCO:
-					TaticaEsquadrao.definir_alvo_foco(str(clicado_en.get_instance_id()))
-					TacticalManager.push_log("Alvo de Foco marcado: " + String(clicado_en.name))
-				else:
-					TacticalManager.set_ability_mode(0)
-					order_move(mouse_pos)
+				resolver_clique_direito(mouse_pos, clicado_en)
 			elif mb.button_index == MOUSE_BUTTON_LEFT and TacticalManager.active_ability_mode != 0:
 				_execute_targeted_ability(TacticalManager.active_ability_mode, mouse_pos)
+
+
+func resolver_clique_direito(pos: Vector2, clicado_en: Node2D = null) -> String:
+	var postura_atual: String = TaticaEsquadrao.obter_postura_ativa()
+	if clicado_en != null and postura_atual == TaticaEsquadrao.POSTURA_FOCO:
+		TaticaEsquadrao.definir_alvo_foco(str(clicado_en.get_instance_id()))
+		TacticalManager.push_log("Alvo de Foco marcado: " + String(clicado_en.name))
+		return "foco"
+	TacticalManager.set_ability_mode(0)
+	order_move(pos)
+	return "mover"
 
 
 func _encontrar_inimigo_em(pos: Vector2, raio: float) -> Node2D:
@@ -361,7 +371,7 @@ func _physics_process(delta: float) -> void:
 		TacticalManager.trigger_defeat()
 		return
 
-	if not TacticalManager.is_stealth_mode and _is_squad_moving(alive_list):
+	if _tem_membro_correndo(alive_list):
 		noise_timer -= delta
 		if noise_timer <= 0.0:
 			noise_timer = 0.65
@@ -406,7 +416,8 @@ func order_move(target_pos: Vector2) -> void:
 			if TaticaEsquadrao.modo_controle == TaticaEsquadrao.MODO_INDIVIDUAL:
 				offset = Vector2.ZERO
 			var bruto: Vector2 = target_pos + offset
-			var destino_valido: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, bruto) if map_rid.is_valid() else bruto
+			var nav_ok: bool = map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0
+			var destino_valido: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, bruto) if nav_ok else bruto
 			# Garante espaçamento mínimo de 56px entre slots no mesmo destino
 			for s_prev: Vector2 in slots_usados:
 				if destino_valido.distance_to(s_prev) < 56.0:
@@ -414,7 +425,7 @@ func order_move(target_pos: Vector2) -> void:
 					if push_dir == Vector2.ZERO:
 						push_dir = Vector2(0.0, 1.0).rotated(float(i) * 1.1)
 					var cand: Vector2 = destino_valido + push_dir * 58.0
-					destino_valido = NavigationServer2D.map_get_closest_point(map_rid, cand) if map_rid.is_valid() else cand
+					destino_valido = NavigationServer2D.map_get_closest_point(map_rid, cand) if nav_ok else cand
 			slots_usados.append(destino_valido)
 			m.set_move_target(destino_valido, true)
 			if primeiro_classe == "":
@@ -425,10 +436,23 @@ func order_move(target_pos: Vector2) -> void:
 
 func _update_members_speed() -> void:
 	for m: Guerreiro in members:
+		if not is_instance_valid(m):
+			continue
 		var stats: Dictionary = ProgressaoManager.calcular_atributos_totais(m.dados_campanha)
 		var base_vel: float = float(stats.get("velocidade", run_speed))
-		m.move_speed = (base_vel * 0.55) if TacticalManager.is_stealth_mode else base_vel
-		m.is_stealth_mode = TacticalManager.is_stealth_mode
+		var furtivo_membro: bool = TaticaEsquadrao.guerreiro_esta_furtivo(m.guerreiro_id)
+		m.atualizar_furtividade_contextual(furtivo_membro, base_vel)
+	var ativo_furtivo: bool = TaticaEsquadrao.obter_postura_ativa() == TaticaEsquadrao.POSTURA_FURTIVO
+	if TacticalManager.is_stealth_mode != ativo_furtivo:
+		TacticalManager.is_stealth_mode = ativo_furtivo
+		TacticalManager.stealth_changed.emit(TacticalManager.is_stealth_mode)
+
+
+func _tem_membro_correndo(alive_list: Array[Guerreiro]) -> bool:
+	for m: Guerreiro in alive_list:
+		if not m.is_stealth_mode and m.velocity.length() > 18.0:
+			return true
+	return false
 
 
 func get_alive_members() -> Array[Guerreiro]:

@@ -76,6 +76,9 @@ var esquadroes_campanha: Dictionary = {
 }
 
 
+var _alterando_modo: bool = false
+
+
 func definir_postura(nova_postura: String, subgrupo: String = "TODOS") -> void:
 	if not CONFIG_POSTURAS.has(nova_postura):
 		return
@@ -96,6 +99,26 @@ func obter_postura_do_guerreiro(guerreiro_id: String) -> String:
 	return postura_grupo_b if sg == "B" else postura_grupo_a
 
 
+func obter_postura_ativa() -> String:
+	if modo_controle == MODO_COESO:
+		return postura_grupo_a
+	if modo_controle == MODO_INDIVIDUAL:
+		return obter_postura_do_guerreiro(guerreiro_selecionado_id)
+	return postura_grupo_b if subgrupo_ativo == "B" else postura_grupo_a
+
+
+func obter_subgrupo_alvo_atual() -> String:
+	if modo_controle == MODO_COESO:
+		return "TODOS"
+	if modo_controle == MODO_INDIVIDUAL:
+		return String(mapa_subgrupos_missao.get(guerreiro_selecionado_id, "A"))
+	return "B" if subgrupo_ativo == "B" else "A"
+
+
+func guerreiro_esta_furtivo(guerreiro_id: String) -> bool:
+	return obter_postura_do_guerreiro(guerreiro_id) == POSTURA_FURTIVO
+
+
 func obter_config_postura(postura_id: String) -> Dictionary:
 	if CONFIG_POSTURAS.has(postura_id):
 		return (CONFIG_POSTURAS[postura_id] as Dictionary).duplicate(true)
@@ -103,9 +126,14 @@ func obter_config_postura(postura_id: String) -> Dictionary:
 
 
 func definir_modo_controle(novo_modo: String) -> void:
-	if novo_modo in [MODO_COESO, MODO_SUBGRUPOS, MODO_INDIVIDUAL]:
-		modo_controle = novo_modo
-		modo_controle_alterado.emit(modo_controle)
+	if not (novo_modo in [MODO_COESO, MODO_SUBGRUPOS, MODO_INDIVIDUAL]):
+		return
+	if _alterando_modo or modo_controle == novo_modo:
+		return
+	_alterando_modo = true
+	modo_controle = novo_modo
+	modo_controle_alterado.emit(modo_controle)
+	_alterando_modo = false
 
 
 func atribuir_subgrupo_missao(guerreiro_id: String, subgrupo: String) -> void:
@@ -113,12 +141,17 @@ func atribuir_subgrupo_missao(guerreiro_id: String, subgrupo: String) -> void:
 	mapa_subgrupos_missao[guerreiro_id] = sg
 
 
-func dividir_esquadrao_meio_a_meio(ids_guerreiros: Array[String]) -> void:
+func atribuir_subgrupos_padrao(ids_guerreiros: Array[String]) -> void:
 	mapa_subgrupos_missao.clear()
 	var metade: int = maxi(1, int(ceilf(float(ids_guerreiros.size()) / 2.0)))
 	for i: int in range(ids_guerreiros.size()):
 		mapa_subgrupos_missao[ids_guerreiros[i]] = "A" if i < metade else "B"
-	definir_modo_controle(MODO_SUBGRUPOS)
+
+
+func dividir_esquadrao_meio_a_meio(ids_guerreiros: Array[String]) -> void:
+	atribuir_subgrupos_padrao(ids_guerreiros)
+	if modo_controle != MODO_SUBGRUPOS:
+		definir_modo_controle(MODO_SUBGRUPOS)
 
 
 func guerreiro_recebe_ordem_atual(guerreiro_id: String) -> bool:

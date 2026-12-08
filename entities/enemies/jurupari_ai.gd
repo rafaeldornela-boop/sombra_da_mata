@@ -111,7 +111,7 @@ func take_damage(amount: float, _is_arrow: bool = false, _attacker: Node2D = nul
 	receber_dano(amount, "fisico", Vector2.ZERO)
 
 
-func receber_dano(valor: float, origem: String = "fisico", _direcao: Vector2 = Vector2.ZERO) -> void:
+func receber_dano(valor: float, origem: String = "fisico", _direcao: Vector2 = Vector2.ZERO, _ja_mitigado: bool = false) -> void:
 	var sc: Node = get_tree().current_scene
 	if incorporeo and origem != "espiritual":
 		if sc != null:

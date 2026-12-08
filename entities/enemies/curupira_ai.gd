@@ -179,7 +179,7 @@ func take_damage(amount: float, is_arrow: bool = false, _attacker: Node2D = null
 	receber_dano(amount, "projetil" if is_arrow else "fisico", Vector2.ZERO)
 
 
-func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO) -> void:
+func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO, _ja_mitigado: bool = false) -> void:
 	var mult: float = 0.65 if (not revelado_pelo_paje and tipo_dano == "projetil") else 1.0
 	var final_dano: float = quantidade * mult
 	vida -= final_dano

@@ -27,11 +27,19 @@ var revealed_by_light: bool = false
 var alive: bool = true
 
 var hemorragia: bool = false
+var hemorragia_timer: float = 0.0
+var hemorragia_dps: float = 2.0
 var veneno_timer: float = 0.0
+var veneno_dps: float = 3.0
 var queimadura_timer: float = 0.0
+var queimadura_dps: float = 3.5
+var lentidao_timer: float = 0.0
+var lentidao_fator: float = 0.45
+var enredamento_timer: float = 0.0
 var atordoado_timer: float = 0.0
 var farejado_timer: float = 0.0
 var bonus_vel_timer: float = 0.0
+var _velocidade_base: float = 170.0
 var municao_fogo_cargas: int = 0
 var municao_curare_cargas: int = 0
 
@@ -86,6 +94,7 @@ func _ready() -> void:
 		EstadoGuerreiro.garantir_campos_clinicos(dados_campanha)
 
 	var stats: Dictionary = ProgressaoManager.calcular_atributos_totais(dados_campanha)
+	_velocidade_base = float(stats.get("velocidade", 170.0))
 	if classe_data != null:
 		max_hp = maxf(classe_data.vida_max, float(stats.get("hp_max", 100)))
 	else:
@@ -95,6 +104,7 @@ func _ready() -> void:
 		hp = max_hp
 	hp = minf(hp, max_hp)
 	estresse = int(dados_campanha.get("estresse", 0))
+	atualizar_furtividade_contextual(TaticaEsquadrao.guerreiro_esta_furtivo(guerreiro_id), _velocidade_base)
 
 	if walk_dir_texture != null:
 		_apply_sheet("walk_dir", walk_dir_texture, walk_dir_cols, 3)
@@ -191,6 +201,23 @@ func _update_facing_direction(vec: Vector2) -> void:
 		last_dir_row = 0 if vec.y > 0.0 else 2
 
 
+func atualizar_furtividade_contextual(ativo: bool, vel_base: float = -1.0) -> void:
+	if vel_base > 0.0:
+		_velocidade_base = vel_base
+	is_stealth_mode = ativo
+	move_speed = (_velocidade_base * 0.55) if is_stealth_mode else _velocidade_base
+	dados_campanha["oculto"] = is_hidden()
+
+
+func obter_velocidade_efetiva() -> float:
+	if atordoado_timer > 0.0 or enredamento_timer > 0.0:
+		return 0.0
+	var vel_mult: float = 1.25 if bonus_vel_timer > 0.0 else 1.0
+	if lentidao_timer > 0.0:
+		vel_mult *= (1.0 - clampf(lentidao_fator, 0.1, 0.7))
+	return move_speed * vel_mult
+
+
 func is_hidden() -> bool:
 	return alive and is_stealth_mode and in_dense_foliage and not revealed_by_light and farejado_timer <= 0.0
 
@@ -229,14 +256,62 @@ func adicionar_estresse(valor: float) -> void:
 
 
 func atordoar(duracao: float) -> void:
-	atordoado_timer = maxf(atordoado_timer, duracao)
+	aplicar_efeito_combate("atordoamento", duracao, 1.0)
+
+
+func aplicar_efeito_combate(efeito_id: String, duracao: float, intensidade: float = 0.0) -> void:
+	if not alive:
+		return
+	var ef_norm: String = CombateRegras.normalizar_efeito_id(efeito_id)
+	var dur_val: float = maxf(0.1, duracao)
+	var rotulo_fx: String = ""
+	var cor_fx: Color = Color(0.95, 0.85, 0.45)
+
+	match ef_norm:
+		"hemorragia":
+			hemorragia = true
+			hemorragia_timer = maxf(hemorragia_timer, dur_val)
+			hemorragia_dps = intensidade if intensidade > 0.0 else 4.0
+			dados_campanha["hemorragia"] = true
+			rotulo_fx = "HEMORRAGIA"
+			cor_fx = Color(0.95, 0.22, 0.22)
+		"veneno":
+			veneno_timer = maxf(veneno_timer, dur_val)
+			veneno_dps = intensidade if intensidade > 0.0 else 7.0
+			rotulo_fx = "VENENO"
+			cor_fx = Color(0.45, 0.92, 0.32)
+		"queimadura":
+			queimadura_timer = maxf(queimadura_timer, dur_val)
+			queimadura_dps = intensidade if intensidade > 0.0 else 5.0
+			rotulo_fx = "QUEIMADURA"
+			cor_fx = Color(1.0, 0.48, 0.14)
+		"lentidao":
+			lentidao_timer = maxf(lentidao_timer, dur_val)
+			lentidao_fator = clampf(intensidade if intensidade > 0.0 else 0.45, 0.1, 0.7)
+			rotulo_fx = "LENTIDÃO"
+			cor_fx = Color(0.55, 0.78, 0.96)
+		"enredamento":
+			enredamento_timer = maxf(enredamento_timer, dur_val)
+			velocity = Vector2.ZERO
+			rotulo_fx = "ENREDADO"
+			cor_fx = Color(0.48, 0.88, 0.40)
+		"atordoamento":
+			atordoado_timer = maxf(atordoado_timer, dur_val)
+			velocity = Vector2.ZERO
+			rotulo_fx = "ATORDOADO"
+			cor_fx = Color(1.0, 0.88, 0.25)
+		_:
+			return
+
+	if is_inside_tree() and get_tree().current_scene != null:
+		DanoFlutuante.criar(get_tree().current_scene, global_position + Vector2(0, -44), rotulo_fx, cor_fx)
 
 
 func take_damage(amount: float) -> void:
-	receber_dano(amount, "fisico", Vector2.ZERO)
+	receber_dano(amount, "fisico", Vector2.ZERO, false)
 
 
-func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO) -> void:
+func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vector2 = Vector2.ZERO, _ja_mitigado: bool = false) -> void:
 	if not alive:
 		return
 	var postura: String = TaticaEsquadrao.obter_postura_do_guerreiro(guerreiro_id)
@@ -264,6 +339,7 @@ func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vec
 		queimadura_timer = maxf(queimadura_timer, 3.0)
 	elif tipo_dano == "hemorragia":
 		hemorragia = true
+		hemorragia_timer = maxf(hemorragia_timer, 4.0)
 		dados_campanha["hemorragia"] = true
 
 	adicionar_estresse(7.0 if tipo_dano == "fogo" else 5.0)
@@ -285,6 +361,7 @@ func heal(amount: float) -> void:
 	if alive:
 		hp = minf(max_hp, hp + amount)
 		hemorragia = false
+		hemorragia_timer = 0.0
 		veneno_timer = 0.0
 		dados_campanha["hemorragia"] = false
 		dados_campanha["hp"] = int(roundf(hp))
@@ -299,20 +376,34 @@ func _physics_process(delta: float) -> void:
 	if not alive:
 		return
 
+	var furtivo_atual: bool = TaticaEsquadrao.guerreiro_esta_furtivo(guerreiro_id)
+	if is_stealth_mode != furtivo_atual:
+		atualizar_furtividade_contextual(furtivo_atual)
+
 	if farejado_timer > 0.0:
 		farejado_timer = maxf(0.0, farejado_timer - delta)
 	if atordoado_timer > 0.0:
 		atordoado_timer = maxf(0.0, atordoado_timer - delta)
+	if enredamento_timer > 0.0:
+		enredamento_timer = maxf(0.0, enredamento_timer - delta)
+	if lentidao_timer > 0.0:
+		lentidao_timer = maxf(0.0, lentidao_timer - delta)
 	if bonus_vel_timer > 0.0:
 		bonus_vel_timer = maxf(0.0, bonus_vel_timer - delta)
 	if queimadura_timer > 0.0:
 		queimadura_timer = maxf(0.0, queimadura_timer - delta)
-		hp = maxf(1.0, hp - 3.5 * delta)
+		hp = maxf(1.0, hp - queimadura_dps * delta)
 	if veneno_timer > 0.0:
 		veneno_timer = maxf(0.0, veneno_timer - delta)
-		hp = maxf(1.0, hp - 3.0 * delta)
-	if hemorragia:
-		hp = maxf(1.0, hp - 2.0 * delta)
+		hp = maxf(1.0, hp - veneno_dps * delta)
+	if hemorragia_timer > 0.0:
+		hemorragia_timer = maxf(0.0, hemorragia_timer - delta)
+		hp = maxf(1.0, hp - hemorragia_dps * delta)
+		if hemorragia_timer <= 0.0:
+			hemorragia = false
+			dados_campanha["hemorragia"] = false
+	elif hemorragia:
+		hp = maxf(1.0, hp - hemorragia_dps * delta)
 
 	revealed_by_light = (farejado_timer > 0.0)
 	for node: Node in get_tree().get_nodes_in_group("folclore"):
@@ -322,19 +413,19 @@ func _physics_process(delta: float) -> void:
 				revealed_by_light = true
 				break
 
-	var vel_mult: float = 1.25 if bonus_vel_timer > 0.0 else 1.0
+	var vel_efetiva: float = obter_velocidade_efetiva()
 	var sep_vec: Vector2 = _calcular_vetor_separacao(56.0)
 	var desired_vel: Vector2 = Vector2.ZERO
-	if atordoado_timer > 0.0:
+	if vel_efetiva <= 0.0:
 		desired_vel = Vector2.ZERO
 	elif nav_agent != null and not nav_agent.is_navigation_finished():
 		var next_pos: Vector2 = nav_agent.get_next_path_position()
 		var dir_nav: Vector2 = global_position.direction_to(next_pos)
-		desired_vel = (dir_nav + sep_vec * 0.65).normalized() * (move_speed * vel_mult)
+		desired_vel = (dir_nav + sep_vec * 0.65).normalized() * vel_efetiva
 	else:
 		_ordem_manual_ativa = false
 		if sep_vec.length() > 0.12:
-			desired_vel = sep_vec.normalized() * (move_speed * 0.55)
+			desired_vel = sep_vec.normalized() * (vel_efetiva * 0.55)
 
 	velocity = velocity.lerp(desired_vel, clampf(delta * 10.0, 0.0, 1.0))
 	if velocity.length() < 4.0 and desired_vel == Vector2.ZERO:
@@ -619,6 +710,7 @@ func _processar_ia_autonoma() -> void:
 
 func _executar_ataque_combate_regras(alvo_en: Node2D, arma_id: String, is_emboscada: bool, postura: String) -> void:
 	var stats_atk: Dictionary = ProgressaoManager.calcular_atributos_totais(dados_campanha)
+	stats_atk["estresse"] = estresse
 	var arma: Dictionary = CombateRegras.obter_arma(arma_id)
 	var def_dict: Dictionary = {
 		"nome": String(alvo_en.get("enemy_name")) if alvo_en.get("enemy_name") != null else String(alvo_en.name),
@@ -626,13 +718,28 @@ func _executar_ataque_combate_regras(alvo_en: Node2D, arma_id: String, is_embosc
 		"faccao": String(alvo_en.get("faction")) if alvo_en.get("faction") != null else ("folclore" if alvo_en.is_in_group("folclore") else "portugueses"),
 		"armadura": int(alvo_en.get("armadura")) if alvo_en.get("armadura") != null else 0,
 	}
-	var clima_node: Node = get_tree().current_scene.get_node_or_null("ClimaTatico") if get_tree().current_scene != null else null
-	var chovendo: bool = clima_node != null and String(clima_node.get("clima_atual")) == "chuva"
+	var chovendo: bool = CombateRegras.esta_chovendo_no_combate(self)
+	var dir_ataque: Vector2 = global_position.direction_to(alvo_en.global_position)
+	var ponto_fraco_ab: bool = bool(alvo_en.get("ponto_fraco_aberto")) if alvo_en.get("ponto_fraco_aberto") != null else false
+	var ataque_frontal: bool = true
+	var flanco_ou_costas: bool = false
+	var frente_var: Variant = alvo_en.get("direcao_frente")
+	if frente_var is Vector2:
+		var frente_norm: Vector2 = (frente_var as Vector2).normalized()
+		if frente_norm != Vector2.ZERO and dir_ataque != Vector2.ZERO:
+			var dot_f: float = frente_norm.dot(-dir_ataque)
+			ataque_frontal = dot_f > 0.35
+			flanco_ou_costas = not ataque_frontal
+
 	var ctx_atk: Dictionary = {
 		"chovendo": chovendo,
+		"estresse": estresse,
 		"emboscada": is_emboscada,
 		"foco_de_fogo": postura == TaticaEsquadrao.POSTURA_FOCO,
 		"perfuracao_extra": LoadoutManager.obter_bonus_passivo_perfuracao(),
+		"ponto_fraco_aberto": ponto_fraco_ab,
+		"ataque_frontal": ataque_frontal,
+		"flanco_ou_costas": flanco_ou_costas,
 	}
 	if municao_fogo_cargas > 0:
 		municao_fogo_cargas -= 1
@@ -662,16 +769,7 @@ func _executar_ataque_combate_regras(alvo_en: Node2D, arma_id: String, is_embosc
 			DanoFlutuante.criar(sc_miss, alvo_en.global_position + Vector2(0, -24), "ESQUIVOU", Color(0.85, 0.85, 0.85))
 		return
 
-	var dano_val: float = float(res.get("dano_final", 12))
-	var elem: String = String(ctx_atk.get("elemento_override", String(arma.get("tipo", "fisico"))))
-	if elem == "distancia":
-		elem = "projetil"
-	var is_arrow: bool = arma_id in ["arco_guerra", "azagaia_arremesso", "boleadeira_funda"]
-
-	if alvo_en.has_method("receber_dano"):
-		alvo_en.call("receber_dano", dano_val, elem, global_position.direction_to(alvo_en.global_position))
-	elif alvo_en.has_method("take_damage"):
-		alvo_en.call("take_damage", dano_val, is_arrow, self)
+	CombateRegras.aplicar_resultado_ataque(self, alvo_en, res, dir_ataque)
 
 	if is_emboscada:
 		VoiceManager.falar_combate(classe_id, "emboscada", 1)

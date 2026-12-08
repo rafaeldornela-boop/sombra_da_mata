@@ -18,6 +18,7 @@ var particulas_chuva: GPUParticles2D = null
 
 
 func _ready() -> void:
+	add_to_group("clima_tatico")
 	rng.randomize()
 	layer = 5
 	if MissionBridge != null and not MissionBridge.missao_atual.is_empty():
