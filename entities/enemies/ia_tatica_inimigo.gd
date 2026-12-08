@@ -48,16 +48,21 @@ static func decidir_acao(inimigo: Dictionary, potenciais_alvos: Array[Dictionary
 			}
 		return {"acao": "patrulhar", "alvo_id": "", "motivo": "Patrulha padrão."}
 
-	# 4. Escolhe alvo mais proximo (ou ultimo da fila se Corpo-Seco)
+	# 4. Escolhe alvo por proximidade e ameaca (Fogo Cruzado: folclore ataca portugueses e indios)
 	var alvo: Dictionary = hostis[0]
-	var menor_d: float = float(alvo.get("distancia", 9999.0))
+	var melhor_score: float = -99999.0
 	for h: Dictionary in hostis:
 		var d: float = float(h.get("distancia", 9999.0))
 		if tipo == "corpo_seco" and bool(h.get("ultimo_da_fila", false)):
 			alvo = h
 			break
-		if d < menor_d:
-			menor_d = d
+		var score: float = 1000.0 - d
+		if faccao == "folclore" and String(h.get("faccao", "")) == "portugueses":
+			score += 60.0
+		elif tipo == "capitao_mato" and bool(h.get("oculto", false)):
+			score += 120.0
+		if score > melhor_score:
+			melhor_score = score
 			alvo = h
 
 	var dist_alvo: float = float(alvo.get("distancia", 300.0))

@@ -45,6 +45,10 @@ var anim_time: float = 0.0
 var last_dir_row: int = 0
 var last_flip_h: bool = false
 var active_sheet_tag: String = ""
+var em_cobertura: bool = false
+var _ordem_manual_ativa: bool = false
+var _cover_seek_timer: float = 0.0
+var _sob_fogo_timer: float = 0.0
 
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent2D
 @onready var detector_mata: Area2D = $DetectorMata
@@ -101,6 +105,12 @@ func _ready() -> void:
 		detector_mata.area_entered.connect(_on_foliage_entered)
 		detector_mata.area_exited.connect(_on_foliage_exited)
 
+	if nav_agent != null:
+		nav_agent.path_desired_distance = 14.0
+		nav_agent.target_desired_distance = 18.0
+		nav_agent.avoidance_enabled = true
+		nav_agent.radius = 18.0
+
 
 func aplicar_dados_campanha(g_dict: Dictionary) -> void:
 	dados_campanha = g_dict.duplicate(true)
@@ -153,9 +163,12 @@ func _on_foliage_exited(_a: Area2D) -> void:
 	queue_redraw()
 
 
-func set_move_target(pos: Vector2) -> void:
+func set_move_target(pos: Vector2, manual: bool = false) -> void:
 	if alive and nav_agent != null:
 		nav_agent.target_position = pos
+		if manual:
+			_ordem_manual_ativa = true
+			_cover_seek_timer = 1.6
 
 
 func trigger_action_animation(duration: float = 0.60, aim_target: Vector2 = Vector2.ZERO) -> void:
@@ -166,13 +179,15 @@ func trigger_action_animation(duration: float = 0.60, aim_target: Vector2 = Vect
 
 
 func _update_facing_direction(vec: Vector2) -> void:
-	if vec.length() < 6.0:
+	if vec.length() < 2.0:
 		return
+	if vec.x < -2.0:
+		last_flip_h = true
+	elif vec.x > 2.0:
+		last_flip_h = false
 	if absf(vec.x) >= absf(vec.y):
 		last_dir_row = 1
-		last_flip_h = vec.x < 0.0
 	else:
-		last_flip_h = false
 		last_dir_row = 0 if vec.y > 0.0 else 2
 
 
@@ -227,7 +242,16 @@ func receber_dano(quantidade: float, tipo_dano: String = "fisico", _direcao: Vec
 	var postura: String = TaticaEsquadrao.obter_postura_do_guerreiro(guerreiro_id)
 	var cfg_p: Dictionary = TaticaEsquadrao.obter_config_postura(postura)
 	var bonus_def: float = float(cfg_p.get("bonus_defesa", 0.0))
-	var dano_final: float = maxf(1.0, quantidade * (1.0 - bonus_def))
+	if em_cobertura:
+		# Esquiva real de cobertura tatica (arvore, rocha, barricada, moita)
+		if randf() < 0.18:
+			var sc_dodge: Node = get_tree().current_scene
+			if sc_dodge != null:
+				DanoFlutuante.criar(sc_dodge, global_position + Vector2(0, -28), "ABRIGADO!", Color(0.55, 0.92, 0.72))
+			return
+		bonus_def += 0.22
+	_sob_fogo_timer = 3.5
+	var dano_final: float = maxf(1.0, quantidade * (1.0 - clampf(bonus_def, 0.0, 0.70)))
 	hp = maxf(0.0, hp - dano_final)
 	dados_campanha["hp"] = int(roundf(hp))
 	dados_campanha["vida"] = int(roundf(hp))
@@ -299,14 +323,29 @@ func _physics_process(delta: float) -> void:
 				break
 
 	var vel_mult: float = 1.25 if bonus_vel_timer > 0.0 else 1.0
-	if atordoado_timer > 0.0 or nav_agent == null or nav_agent.is_navigation_finished():
-		velocity = Vector2.ZERO
-	else:
+	var sep_vec: Vector2 = _calcular_vetor_separacao(56.0)
+	var desired_vel: Vector2 = Vector2.ZERO
+	if atordoado_timer > 0.0:
+		desired_vel = Vector2.ZERO
+	elif nav_agent != null and not nav_agent.is_navigation_finished():
 		var next_pos: Vector2 = nav_agent.get_next_path_position()
-		velocity = global_position.direction_to(next_pos) * (move_speed * vel_mult)
-		if action_anim_timer <= 0.0:
-			_update_facing_direction(velocity)
+		var dir_nav: Vector2 = global_position.direction_to(next_pos)
+		desired_vel = (dir_nav + sep_vec * 0.65).normalized() * (move_speed * vel_mult)
+	else:
+		_ordem_manual_ativa = false
+		if sep_vec.length() > 0.12:
+			desired_vel = sep_vec.normalized() * (move_speed * 0.55)
+
+	velocity = velocity.lerp(desired_vel, clampf(delta * 10.0, 0.0, 1.0))
+	if velocity.length() < 4.0 and desired_vel == Vector2.ZERO:
+		velocity = Vector2.ZERO
+	if action_anim_timer <= 0.0 and velocity.length() >= 8.0:
+		_update_facing_direction(velocity)
 	move_and_slide()
+
+	_cover_seek_timer = maxf(0.0, _cover_seek_timer - delta)
+	_sob_fogo_timer = maxf(0.0, _sob_fogo_timer - delta)
+	_atualizar_estado_cobertura()
 
 	attack_timer = maxf(0.0, attack_timer - delta)
 	action_anim_timer = maxf(0.0, action_anim_timer - delta)
@@ -324,7 +363,9 @@ func _physics_process(delta: float) -> void:
 func _update_spritesheet_animation(delta: float) -> void:
 	if sprite == null:
 		return
-	var is_moving: bool = velocity.length() > 10.0
+	var vel_len: float = velocity.length()
+	var is_moving: bool = vel_len >= 8.0
+	var speed_scale: float = clampf(vel_len / maxf(move_speed, 1.0), 0.55, 1.65) if is_moving else 0.0
 
 	if action_anim_timer > 0.0 and attack_dir_texture != null:
 		_apply_sheet("attack_dir", attack_dir_texture, attack_dir_cols, 3)
@@ -339,26 +380,31 @@ func _update_spritesheet_animation(delta: float) -> void:
 			_apply_sheet("stealth_dir", stealth_dir_texture, stealth_dir_cols, 3)
 			sprite.flip_h = last_flip_h
 			if is_moving:
-				anim_time += delta * anim_fps * 0.8
+				anim_time += delta * anim_fps * speed_scale * 0.85
 				sprite.frame_coords = Vector2i(int(anim_time) % stealth_dir_cols, last_dir_row)
 			else:
+				anim_time = 0.0
 				sprite.frame_coords = Vector2i(0, last_dir_row)
 			return
 		elif spritesheet_texture != null and walk_dir_texture == null:
 			_apply_sheet("fallback", spritesheet_texture, 4, 4)
 			sprite.flip_h = last_flip_h
-			anim_time += delta * anim_fps * (0.75 if is_moving else 0.35)
-			sprite.frame_coords = Vector2i(int(anim_time) % 4, 2)
+			if is_moving:
+				anim_time += delta * anim_fps * speed_scale * 0.8
+				sprite.frame_coords = Vector2i(int(anim_time) % 4, 2)
+			else:
+				anim_time = 0.0
+				sprite.frame_coords = Vector2i(0, 2)
 			return
 
 	if walk_dir_texture != null:
 		_apply_sheet("walk_dir", walk_dir_texture, walk_dir_cols, 3)
 		sprite.flip_h = last_flip_h
 		if is_moving:
-			var speed_mult: float = 0.85 if is_stealth_mode else 1.25
-			anim_time += delta * anim_fps * speed_mult
+			anim_time += delta * anim_fps * speed_scale
 			sprite.frame_coords = Vector2i(int(anim_time) % walk_dir_cols, last_dir_row)
 		else:
+			anim_time = 0.0
 			sprite.frame_coords = Vector2i(0, last_dir_row)
 		return
 
@@ -366,18 +412,103 @@ func _update_spritesheet_animation(delta: float) -> void:
 		_apply_sheet("fallback", spritesheet_texture, 4, 4)
 		sprite.flip_h = last_flip_h
 		var row: int = 0
-		var speed_mult: float = 0.55
 		if action_anim_timer > 0.0:
 			row = 3
-			speed_mult = 1.2
+			anim_time += delta * anim_fps * 1.2
+			sprite.frame_coords = Vector2i(int(anim_time) % 4, row)
 		elif is_stealth_mode and (is_moving or in_dense_foliage):
 			row = 2
-			speed_mult = 0.75 if is_moving else 0.35
+			if is_moving:
+				anim_time += delta * anim_fps * speed_scale * 0.85
+				sprite.frame_coords = Vector2i(int(anim_time) % 4, row)
+			else:
+				anim_time = 0.0
+				sprite.frame_coords = Vector2i(0, row)
 		elif is_moving:
 			row = 1
-			speed_mult = 1.1
-		anim_time += delta * anim_fps * speed_mult
-		sprite.frame_coords = Vector2i(int(anim_time) % 4, row)
+			anim_time += delta * anim_fps * speed_scale
+			sprite.frame_coords = Vector2i(int(anim_time) % 4, row)
+		else:
+			anim_time = 0.0
+			sprite.frame_coords = Vector2i(0, 0)
+
+
+func _calcular_vetor_separacao(min_dist: float) -> Vector2:
+	var sep: Vector2 = Vector2.ZERO
+	for n: Node in get_tree().get_nodes_in_group("esquadrao"):
+		if n == self or not (n is Guerreiro):
+			continue
+		var outro: Guerreiro = n as Guerreiro
+		if not outro.alive:
+			continue
+		var diff: Vector2 = global_position - outro.global_position
+		var d: float = diff.length()
+		if d > 0.01 and d < min_dist:
+			sep += diff.normalized() * ((min_dist - d) / min_dist)
+	return sep
+
+
+func _atualizar_estado_cobertura() -> void:
+	em_cobertura = false
+	for cov: Node in get_tree().get_nodes_in_group("cobertura_tatica"):
+		if not is_instance_valid(cov) or not (cov is Node2D):
+			continue
+		var c2d: Node2D = cov as Node2D
+		var r: float = float(c2d.get_meta("raio_cobertura", 58.0)) + 20.0
+		if global_position.distance_to(c2d.global_position) <= r:
+			em_cobertura = true
+			break
+
+	var postura: String = TaticaEsquadrao.obter_postura_do_guerreiro(guerreiro_id)
+	if postura != TaticaEsquadrao.POSTURA_DEFENSIVO or em_cobertura or _ordem_manual_ativa or _cover_seek_timer > 0.0:
+		return
+
+	var inimigo_prox: Node2D = _encontrar_inimigo_visivel_mais_proximo(460.0)
+	if inimigo_prox == null and _sob_fogo_timer <= 0.0:
+		return
+
+	var pos_ameaca: Vector2 = inimigo_prox.global_position if inimigo_prox != null else (global_position + Vector2.RIGHT * 200.0)
+	var melhor_ponto: Vector2 = _encontrar_ponto_cobertura_oposto(pos_ameaca, 280.0)
+	if melhor_ponto != Vector2.ZERO and global_position.distance_to(melhor_ponto) > 20.0:
+		_cover_seek_timer = 1.8
+		set_move_target(melhor_ponto, false)
+
+
+func _encontrar_inimigo_visivel_mais_proximo(max_dist: float) -> Node2D:
+	var best: Node2D = null
+	var best_d: float = max_dist
+	for g_name: String in ["portugueses", "folclore"]:
+		for n: Node in get_tree().get_nodes_in_group(g_name):
+			if is_instance_valid(n) and n is Node2D:
+				var e: Node2D = n as Node2D
+				var d: float = global_position.distance_to(e.global_position)
+				if d < best_d and _has_los(e.global_position):
+					best_d = d
+					best = e
+	return best
+
+
+func _encontrar_ponto_cobertura_oposto(pos_ameaca: Vector2, max_busca: float) -> Vector2:
+	var map_rid: RID = get_world_2d().navigation_map
+	var melhor: Vector2 = Vector2.ZERO
+	var melhor_dist: float = max_busca
+	for cov: Node in get_tree().get_nodes_in_group("cobertura_tatica"):
+		if not is_instance_valid(cov) or not (cov is Node2D):
+			continue
+		var c2d: Node2D = cov as Node2D
+		var d_eu: float = global_position.distance_to(c2d.global_position)
+		if d_eu > max_busca:
+			continue
+		var dir_oposta: Vector2 = (c2d.global_position - pos_ameaca).normalized()
+		if dir_oposta == Vector2.ZERO:
+			dir_oposta = Vector2.LEFT
+		var raio_c: float = float(c2d.get_meta("raio_cobertura", 56.0))
+		var cand: Vector2 = c2d.global_position + dir_oposta * clampf(raio_c * 0.72, 34.0, 62.0)
+		var valido: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, cand) if map_rid.is_valid() else cand
+		if d_eu < melhor_dist:
+			melhor_dist = d_eu
+			melhor = valido
+	return melhor
 
 
 func _processar_ia_autonoma() -> void:
@@ -458,6 +589,23 @@ func _processar_ia_autonoma() -> void:
 		attack_timer = 4.2
 		AudioManager.tocar_sfx("canto_paje", global_position)
 		VoiceManager.falar_combate("paje", "calmaria", 1)
+		return
+
+	if acao == "manter_distancia":
+		var tid_rec: String = String(dec.get("alvo_id", ""))
+		if mapa_inimigos.has(tid_rec) and not _ordem_manual_ativa:
+			var alvo_rec: Node2D = mapa_inimigos[tid_rec] as Node2D
+			var away_dir: Vector2 = (global_position - alvo_rec.global_position).normalized()
+			if away_dir == Vector2.ZERO:
+				away_dir = Vector2.LEFT
+			set_move_target(global_position + away_dir * 110.0, false)
+		return
+
+	if acao == "avancar_interceptar":
+		var tid_int: String = String(dec.get("alvo_id", ""))
+		if mapa_inimigos.has(tid_int) and not _ordem_manual_ativa:
+			var alvo_int: Node2D = mapa_inimigos[tid_int] as Node2D
+			set_move_target(alvo_int.global_position, false)
 		return
 
 	if acao == "atacar":

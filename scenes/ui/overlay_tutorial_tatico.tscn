@@ -12,9 +12,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -310.0
-offset_top = 18.0
+offset_top = 68.0
 offset_right = 310.0
-offset_bottom = 166.0
+offset_bottom = 216.0
 grow_horizontal = 2
 
 [node name="Margin" type="MarginContainer" parent="PanelTutorial"]

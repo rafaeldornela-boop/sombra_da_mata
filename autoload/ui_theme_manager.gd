@@ -489,6 +489,116 @@ func atualizar_barra_relogio_segmentada(panel: PanelContainer, titulo: String, v
 			idx += 1
 
 
+const TEXTURA_BARRA_COLONIAL: String = "res://assets/sprites/ui/barra_avanco_colonial.png"
+
+
+func criar_barra_avanco_colonial(valor: int, maximo: int = 10, tooltip_extra: String = "") -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.06, 0.06, 0.92)
+	sb.border_color = Color(0.76, 0.28, 0.18, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 5.0
+	sb.content_margin_bottom = 5.0
+	panel.add_theme_stylebox_override("panel", sb)
+
+	var v_clamped: int = clampi(valor, 0, maximo)
+	var tip_base: String = "Avanço Colonial: %d/%d" % [v_clamped, maximo]
+	panel.tooltip_text = tip_base if tooltip_extra == "" else (tip_base + " — " + tooltip_extra)
+	panel.set_meta("tooltip_extra", tooltip_extra)
+
+	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.name = "HBoxColonial"
+	hbox.add_theme_constant_override("separation", 8)
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(hbox)
+
+	var lbl_tit: Label = Label.new()
+	lbl_tit.name = "LblTitulo"
+	lbl_tit.text = tip_base
+	lbl_tit.add_theme_font_override("font", obter_fonte_bold())
+	lbl_tit.add_theme_font_size_override("font_size", 13)
+	lbl_tit.add_theme_color_override("font_color", Color(0.98, 0.88, 0.74, 1.0))
+	hbox.add_child(lbl_tit)
+
+	var visor: Control = Control.new()
+	visor.name = "VisorColonial"
+	visor.custom_minimum_size = Vector2(184.0, 22.0)
+	visor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(visor)
+
+	var seg_box: HBoxContainer = HBoxContainer.new()
+	seg_box.name = "Segmentos"
+	seg_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	seg_box.offset_left = 4.0
+	seg_box.offset_right = -4.0
+	seg_box.offset_top = 3.0
+	seg_box.offset_bottom = -3.0
+	seg_box.add_theme_constant_override("separation", 2)
+	seg_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visor.add_child(seg_box)
+
+	for i: int in range(maximo):
+		var blk: Panel = Panel.new()
+		blk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		blk.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		blk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		seg_box.add_child(blk)
+
+	if ResourceLoader.exists(TEXTURA_BARRA_COLONIAL):
+		var moldura: TextureRect = TextureRect.new()
+		moldura.name = "MolduraColonial"
+		moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
+		moldura.texture = load(TEXTURA_BARRA_COLONIAL) as Texture2D
+		moldura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		moldura.stretch_mode = TextureRect.STRETCH_SCALE
+		moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visor.add_child(moldura)
+
+	atualizar_barra_avanco_colonial(panel, valor, maximo)
+	return panel
+
+
+func atualizar_barra_avanco_colonial(panel: PanelContainer, valor: int, maximo: int = 10) -> void:
+	if panel == null:
+		return
+	var v_clamped: int = clampi(valor, 0, maximo)
+	var tip_base: String = "Avanço Colonial: %d/%d" % [v_clamped, maximo]
+	var extra: String = String(panel.get_meta("tooltip_extra", ""))
+	panel.tooltip_text = tip_base if extra == "" else (tip_base + " — " + extra)
+
+	var hbox: HBoxContainer = panel.get_node_or_null("HBoxColonial") as HBoxContainer
+	if hbox == null:
+		return
+	var lbl_tit: Label = hbox.get_node_or_null("LblTitulo") as Label
+	if lbl_tit != null:
+		lbl_tit.text = tip_base
+
+	var seg_box: HBoxContainer = hbox.get_node_or_null("VisorColonial/Segmentos") as HBoxContainer
+	if seg_box == null:
+		return
+
+	var idx: int = 0
+	for child: Node in seg_box.get_children():
+		if child is Panel:
+			var sb_blk: StyleBoxFlat = StyleBoxFlat.new()
+			sb_blk.set_corner_radius_all(2)
+			if idx < v_clamped:
+				var frac: float = float(idx) / maxf(float(maximo - 1), 1.0)
+				sb_blk.bg_color = Color(0.78 + frac * 0.18, 0.16 + frac * 0.14, 0.10, 0.96)
+				sb_blk.border_color = Color(1.0, 0.72, 0.36, 0.85)
+				sb_blk.set_border_width_all(1)
+			else:
+				sb_blk.bg_color = Color(0.12, 0.10, 0.10, 0.85)
+				sb_blk.border_color = Color(0.32, 0.26, 0.22, 0.55)
+				sb_blk.set_border_width_all(1)
+			(child as Panel).add_theme_stylebox_override("panel", sb_blk)
+			idx += 1
+
+
 func aplicar_cor_barra(barra: ProgressBar, cor: Color) -> void:
 	var sb_fill: StyleBox = criar_stylebox_9slice(KIT_DIR + "barra_progresso_fill.png", 8.0, 6.0, 8.0, 6.0, 0.0, 0.0)
 	if sb_fill is StyleBoxTexture:

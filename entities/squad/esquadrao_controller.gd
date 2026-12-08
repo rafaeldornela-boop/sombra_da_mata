@@ -370,6 +370,21 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _slot_formacao_cunha(classe_id: String, idx_fallback: int) -> Vector2:
+	match classe_id:
+		"lanceiro":
+			return Vector2(44.0, 0.0)
+		"batedor":
+			return Vector2(-8.0, -60.0)
+		"arqueiro":
+			return Vector2(-46.0, 56.0)
+		"curandeiro":
+			return Vector2(-58.0, -16.0)
+		"paje":
+			return Vector2(-68.0, 22.0)
+	return formation_offsets[idx_fallback % formation_offsets.size()]
+
+
 func order_move(target_pos: Vector2) -> void:
 	last_order_pos = target_pos
 	order_marker_timer = 0.9
@@ -377,18 +392,31 @@ func order_move(target_pos: Vector2) -> void:
 	var dir: Vector2 = (target_pos - center).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
-	var angle: float = dir.angle() + PI * 0.5
+	var angle: float = dir.angle()
+	var map_rid: RID = get_world_2d().navigation_map
 
 	var primeiro_classe: String = ""
+	var slots_usados: Array[Vector2] = []
 	for i: int in range(members.size()):
 		var m: Guerreiro = members[i]
 		if not m.alive:
 			continue
 		if TaticaEsquadrao.guerreiro_recebe_ordem_atual(m.guerreiro_id):
-			var offset: Vector2 = formation_offsets[i % formation_offsets.size()].rotated(angle)
+			var offset: Vector2 = _slot_formacao_cunha(m.classe_id, i).rotated(angle)
 			if TaticaEsquadrao.modo_controle == TaticaEsquadrao.MODO_INDIVIDUAL:
 				offset = Vector2.ZERO
-			m.set_move_target(target_pos + offset)
+			var bruto: Vector2 = target_pos + offset
+			var destino_valido: Vector2 = NavigationServer2D.map_get_closest_point(map_rid, bruto) if map_rid.is_valid() else bruto
+			# Garante espaçamento mínimo de 56px entre slots no mesmo destino
+			for s_prev: Vector2 in slots_usados:
+				if destino_valido.distance_to(s_prev) < 56.0:
+					var push_dir: Vector2 = (destino_valido - s_prev).normalized()
+					if push_dir == Vector2.ZERO:
+						push_dir = Vector2(0.0, 1.0).rotated(float(i) * 1.1)
+					var cand: Vector2 = destino_valido + push_dir * 58.0
+					destino_valido = NavigationServer2D.map_get_closest_point(map_rid, cand) if map_rid.is_valid() else cand
+			slots_usados.append(destino_valido)
+			m.set_move_target(destino_valido, true)
 			if primeiro_classe == "":
 				primeiro_classe = m.classe_id
 	if primeiro_classe != "":

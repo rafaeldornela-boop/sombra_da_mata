@@ -180,16 +180,15 @@ func _apply_sheet(tag: String, tex: Texture2D, cols: int, rows: int) -> void:
 
 
 func _update_dir_from_vec(vec: Vector2) -> void:
-	if vec.length() < 4.0:
+	if vec.length() < 2.0:
 		return
+	if vec.x < -2.0:
+		last_flip_h = sprite_faces_right_by_default
+	elif vec.x > 2.0:
+		last_flip_h = not sprite_faces_right_by_default
 	if absf(vec.x) >= absf(vec.y):
 		last_dir_row = 1
-		if sprite_faces_right_by_default:
-			last_flip_h = vec.x < 0.0
-		else:
-			last_flip_h = vec.x > 0.0
 	else:
-		last_flip_h = false
 		last_dir_row = 0 if vec.y > 0.0 else 2
 
 
@@ -280,9 +279,18 @@ func _physics_process(delta: float) -> void:
 				var to_target: Vector2 = current_target.global_position - global_position
 				var dist: float = to_target.length()
 				facing_angle = lerp_angle(facing_angle, to_target.angle(), 0.16)
-				_update_dir_from_vec(to_target)
-				if dist <= attack_range and _has_los(current_target.global_position):
+				if tipo_id == "arcabuzeiro" and attack_timer > 0.35:
+					var cov_pt: Vector2 = _encontrar_cobertura_recarga(current_target.global_position)
+					if cov_pt != Vector2.ZERO and global_position.distance_to(cov_pt) > 18.0:
+						if nav_agent != null:
+							nav_agent.target_position = cov_pt
+						_move_along_nav(move_speed * 1.15)
+					else:
+						velocity = Vector2.ZERO
+						_update_dir_from_vec(to_target)
+				elif dist <= attack_range and _has_los(current_target.global_position):
 					velocity = Vector2.ZERO
+					_update_dir_from_vec(to_target)
 					if attack_timer <= 0.0:
 						_perform_attack()
 				else:
@@ -302,12 +310,14 @@ func _physics_process(delta: float) -> void:
 func _update_spritesheet_animation(delta: float) -> void:
 	if sprite == null:
 		return
-	var is_moving: bool = velocity.length() > 10.0
+	var vel_len: float = velocity.length()
+	var is_moving: bool = vel_len >= 8.0
+	var speed_scale: float = clampf(vel_len / maxf(move_speed, 1.0), 0.55, 1.65) if is_moving else 0.0
 
 	if (rooted_timer > 0.0 or state == State.REPELLING) and spritesheet_texture != null:
 		_apply_sheet("fallback", spritesheet_texture, 4, 4)
 		sprite.flip_h = last_flip_h
-		anim_time += delta * anim_fps * 0.85
+		anim_time += delta * anim_fps * maxf(speed_scale, 0.85)
 		sprite.frame_coords = Vector2i(int(anim_time) % 4, 3)
 		return
 
@@ -329,19 +339,23 @@ func _update_spritesheet_animation(delta: float) -> void:
 		_apply_sheet("walk_dir", walk_dir_texture, walk_dir_cols, 3)
 		sprite.flip_h = last_flip_h
 		if is_moving or faction == "folclore":
-			var spd_mult: float = 1.0 if is_moving else 0.65
+			var spd_mult: float = speed_scale if is_moving else 0.65
 			anim_time += delta * anim_fps * spd_mult
 			sprite.frame_coords = Vector2i(int(anim_time) % walk_dir_cols, last_dir_row)
 		else:
+			anim_time = 0.0
 			sprite.frame_coords = Vector2i(0, last_dir_row)
 		return
 
 	if spritesheet_texture != null:
 		_apply_sheet("fallback", spritesheet_texture, 4, 4)
 		sprite.flip_h = last_flip_h
-		var row: int = 1 if is_moving else 0
-		anim_time += delta * anim_fps * (1.0 if is_moving else 0.55)
-		sprite.frame_coords = Vector2i(int(anim_time) % 4, row)
+		if is_moving:
+			anim_time += delta * anim_fps * speed_scale
+			sprite.frame_coords = Vector2i(int(anim_time) % 4, 1)
+		else:
+			anim_time = 0.0
+			sprite.frame_coords = Vector2i(0, 0)
 
 
 func _perform_attack() -> void:
@@ -371,7 +385,8 @@ func _perform_attack() -> void:
 		"armadura": int(current_target.get("armadura")) if current_target.get("armadura") != null else 0,
 	}
 	var arma_id: String = CombateRegras.escolher_arma_para_distancia(tipo_id, global_position.distance_to(current_target.global_position))
-	var res: Dictionary = CombateRegras.calcular_ataque(atk_dict, def_dict, arma_id, {"chovendo": false})
+	var em_cob: bool = bool(current_target.get("em_cobertura")) if current_target.get("em_cobertura") != null else false
+	var res: Dictionary = CombateRegras.calcular_ataque(atk_dict, def_dict, arma_id, {"chovendo": false, "alvo_em_cobertura": em_cob})
 	var dano_final: float = float(res.get("dano_final", attack_damage)) if bool(res.get("acertou", true)) else 0.0
 
 	if tipo_id == "arcabuzeiro":
@@ -460,7 +475,7 @@ func _scan_for_targets_ia() -> void:
 		"tipo_id": tipo_id,
 		"faccao": faction,
 		"moral": moral,
-		"recarga_restante": 0.0,
+		"recarga_restante": attack_timer,
 	}
 	var dec: Dictionary = IATaticaInimigo.decidir_acao(eu_dict, alvos_dicts, aliados_dicts, {})
 	var acao: String = String(dec.get("acao", ""))
@@ -539,3 +554,25 @@ func _draw() -> void:
 
 	if shot_flash_timer > 0.0:
 		draw_line(Vector2(0, -18), to_local(shot_flash_target), Color(1.0, 0.8, 0.3, 0.95), 3.0)
+
+	if state == State.INVESTIGATE:
+		var fnt: Font = ThemeDB.fallback_font
+		if fnt != null:
+			draw_string(fnt, Vector2(-6.0, -68.0), "?", HORIZONTAL_ALIGNMENT_CENTER, -1, 20, Color(1.0, 0.86, 0.28, 0.95))
+
+
+func _encontrar_cobertura_recarga(pos_ameaca: Vector2) -> Vector2:
+	var melhor: Vector2 = Vector2.ZERO
+	var melhor_d: float = 240.0
+	for cov: Node in get_tree().get_nodes_in_group("cobertura_tatica"):
+		if not is_instance_valid(cov) or not (cov is Node2D):
+			continue
+		var c2d: Node2D = cov as Node2D
+		var d: float = global_position.distance_to(c2d.global_position)
+		if d < melhor_d:
+			melhor_d = d
+			var dir_op: Vector2 = (c2d.global_position - pos_ameaca).normalized()
+			if dir_op == Vector2.ZERO:
+				dir_op = Vector2.RIGHT
+			melhor = c2d.global_position + dir_op * 52.0
+	return melhor

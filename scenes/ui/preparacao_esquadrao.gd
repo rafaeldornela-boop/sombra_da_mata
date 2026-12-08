@@ -1,6 +1,7 @@
 extends Control
 
 var ids_selecionados: Array[String] = []
+var selecao_pendente: Dictionary = {}
 
 @onready var lbl_missao_titulo: Label = $Margin/VBox/Header/VBox/LblMissaoTitulo
 @onready var lbl_missao_meta: Label = $Margin/VBox/Header/VBox/LblMissaoMeta
@@ -77,9 +78,6 @@ func _construir_lista_guerreiros() -> void:
 	for c: Node in lista_guerreiros.get_children():
 		c.queue_free()
 
-	var esp_keys: Array = ProgressaoManager.espiritos.keys()
-	esp_keys.sort()
-
 	var vivos: Array[Dictionary] = CampaignState.obter_guerreiros_vivos()
 	for g: Dictionary in vivos:
 		CampaignState.sincronizar_guerreiro(g)
@@ -141,26 +139,39 @@ func _construir_lista_guerreiros() -> void:
 
 		var esp_col: VBoxContainer = VBoxContainer.new()
 		esp_col.alignment = BoxContainer.ALIGNMENT_CENTER
+		esp_col.custom_minimum_size = Vector2(215, 0)
 		var esp_atual: String = String(g.get("espirito", ""))
-		var ic_esp: TextureRect = TextureRect.new()
-		ic_esp.custom_minimum_size = Vector2(32, 32)
-		ic_esp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic_esp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic_esp.texture = IconesTaticos.obter("esp_" + esp_atual)
-		esp_col.add_child(ic_esp)
+		if esp_atual != "" and ProgressaoManager.espiritos.has(esp_atual):
+			var e_def: Dictionary = ProgressaoManager.espiritos[esp_atual] as Dictionary
+			var ic_esp: TextureRect = TextureRect.new()
+			ic_esp.custom_minimum_size = Vector2(32, 32)
+			ic_esp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic_esp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic_esp.texture = IconesTaticos.obter("esp_" + esp_atual)
+			esp_col.add_child(ic_esp)
 
-		var opt_esp: OptionButton = OptionButton.new()
-		var selected_idx: int = 0
-		for idx: int in range(esp_keys.size()):
-			var ek: String = String(esp_keys[idx])
-			var e_def: Dictionary = ProgressaoManager.espiritos[ek] as Dictionary
-			opt_esp.add_item(String(e_def.get("nome", ek)))
-			opt_esp.set_item_metadata(idx, ek)
-			if ek == esp_atual:
-				selected_idx = idx
-		opt_esp.selected = selected_idx
-		opt_esp.item_selected.connect(_on_espirito_changed.bind(gid, opt_esp, ic_esp))
-		esp_col.add_child(opt_esp)
+			var lbl_esp_nome: Label = Label.new()
+			lbl_esp_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl_esp_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lbl_esp_nome.text = String(e_def.get("nome", esp_atual))
+			lbl_esp_nome.add_theme_color_override("font_color", Color(0.95, 0.86, 0.56, 1.0))
+			esp_col.add_child(lbl_esp_nome)
+
+			var lbl_esp_foco: Label = Label.new()
+			lbl_esp_foco.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl_esp_foco.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lbl_esp_foco.add_theme_font_size_override("font_size", 11)
+			lbl_esp_foco.add_theme_color_override("font_color", Color(0.76, 0.80, 0.74, 0.90))
+			lbl_esp_foco.text = String(e_def.get("foco", ""))
+			esp_col.add_child(lbl_esp_foco)
+		else:
+			var lbl_sem_esp: Label = Label.new()
+			lbl_sem_esp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl_sem_esp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lbl_sem_esp.add_theme_font_size_override("font_size", 12)
+			lbl_sem_esp.add_theme_color_override("font_color", Color(0.68, 0.68, 0.62, 0.82))
+			lbl_sem_esp.text = "Sem vínculo — consagre na Oca do Pajé"
+			esp_col.add_child(lbl_sem_esp)
 		row.add_child(esp_col)
 
 	UIThemeManager.conectar_sons_recursivo(lista_guerreiros)
@@ -171,7 +182,7 @@ func _construir_lista_consumiveis() -> void:
 		c.queue_free()
 
 	var slots_max: int = LoadoutManager.calcular_slots_max(_obter_esquadrao_selecionado_dicts())
-	var slots_usados: int = LoadoutManager.calcular_slots_usados()
+	var slots_usados: int = LoadoutManager.calcular_slots_dicionario(selecao_pendente)
 	lbl_equip_titulo.text = "Aió (Bornal) da Travessia (%d / %d slots)" % [slots_usados, slots_max]
 
 	var chaves: Array = LoadoutManager.catalogo_itens.keys()
@@ -180,7 +191,7 @@ func _construir_lista_consumiveis() -> void:
 		var item_id: String = String(k_var)
 		var info: Dictionary = LoadoutManager.catalogo_itens[item_id] as Dictionary
 		var estoque: int = int(CampaignState.inventario.get(item_id, 0))
-		var escolhido: int = int(LoadoutManager.mochila_atual.get(item_id, 0))
+		var escolhido: int = int(selecao_pendente.get(item_id, 0))
 		var peso: int = int(info.get("peso_slots", 1))
 		var max_p: int = int(info.get("max_pilha", 4))
 
@@ -236,13 +247,26 @@ func _construir_lista_consumiveis() -> void:
 
 func _ajustar_consumivel(item_id: String, delta: int) -> void:
 	var slots_max: int = LoadoutManager.calcular_slots_max(_obter_esquadrao_selecionado_dicts())
+	var atual: int = int(selecao_pendente.get(item_id, 0))
+	var proximo: int = maxi(0, atual + delta)
+	var candidato: Dictionary = selecao_pendente.duplicate(true)
+	if proximo == 0:
+		candidato.erase(item_id)
+	else:
+		candidato[item_id] = proximo
+
 	if delta > 0:
 		var estoque: int = int(CampaignState.inventario.get(item_id, 0))
-		var atual: int = int(LoadoutManager.mochila_atual.get(item_id, 0))
-		if atual < estoque:
-			LoadoutManager.adicionar_item_mochila(item_id, 1, slots_max)
-	else:
-		LoadoutManager.remover_item_mochila(item_id, 1, slots_max)
+		if proximo > estoque:
+			lbl_aviso.text = "Estoque insuficiente na Aldeia para este item."
+			return
+		var val: Dictionary = LoadoutManager.validar_lote_mochila(candidato, slots_max)
+		if not bool(val.get("ok", false)):
+			lbl_aviso.text = String(val.get("motivo", "Capacidade do Aió excedida."))
+			return
+
+	selecao_pendente = candidato
+	_atualizar_status_botao()
 	_construir_lista_consumiveis()
 
 
@@ -260,25 +284,23 @@ func _on_guerreiro_toggled(ativado: bool, gid: String, chk: CheckBox) -> void:
 	_construir_lista_consumiveis()
 
 
-func _on_espirito_changed(index: int, gid: String, opt: OptionButton, ic_esp: TextureRect) -> void:
-	var g: Dictionary = CampaignState.obter_guerreiro_por_id(gid)
-	if not g.is_empty():
-		var esp_id: String = String(opt.get_item_metadata(index))
-		ProgressaoManager.vincular_espirito_guia(g, esp_id)
-		CampaignState.sincronizar_guerreiro(g)
-		ic_esp.texture = IconesTaticos.obter("esp_" + esp_id)
-
-
 func _atualizar_status_botao() -> void:
 	lbl_contador.text = "Bando Selecionado (%d / %d)" % [ids_selecionados.size(), CampaignState.limite_esquadrao]
-	btn_lancar.disabled = ids_selecionados.is_empty()
 	if ids_selecionados.is_empty():
+		btn_lancar.disabled = true
 		lbl_aviso.text = "Selecione ao menos 1 guerreiro para iniciar a Travessia."
-	else:
-		lbl_aviso.text = ""
+		return
+	var tx_val: Dictionary = MissionBridge.validar_transacao_inventario(ids_selecionados, selecao_pendente)
+	if not bool(tx_val.get("ok", false)):
+		btn_lancar.disabled = true
+		lbl_aviso.text = String(tx_val.get("motivo", "Ajuste os itens do Aió (Bornal) antes de partir."))
+		return
+	btn_lancar.disabled = false
+	lbl_aviso.text = ""
 
 
 func _on_voltar_pressed() -> void:
+	selecao_pendente.clear()
 	LoadoutManager.limpar_mochila()
 	if ResourceLoader.exists(MissionBridge.GEOSCAPE_SCENE_PATH):
 		get_tree().change_scene_to_file(MissionBridge.GEOSCAPE_SCENE_PATH)
@@ -287,4 +309,6 @@ func _on_voltar_pressed() -> void:
 
 
 func _on_lancar_pressed() -> void:
-	MissionBridge.iniciar_incursao(ids_selecionados, LoadoutManager.mochila_atual.duplicate(true))
+	var ok: bool = MissionBridge.iniciar_incursao(ids_selecionados, selecao_pendente.duplicate(true))
+	if not ok:
+		lbl_aviso.text = MissionBridge.ultimo_erro_lancamento if MissionBridge.ultimo_erro_lancamento != "" else "Não foi possível iniciar a Travessia."

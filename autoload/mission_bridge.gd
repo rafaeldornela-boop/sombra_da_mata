@@ -25,11 +25,29 @@ var missao_atual_id: String = ""
 var esquadrao_ids_selecionados: Array[String] = []
 var consumiveis_levados: Dictionary = {}
 var ultimo_relatorio: Dictionary = {}
+var ultimo_erro_lancamento: String = ""
 var _mapa_por_missao: Dictionary = {}
+var _campanha_db: CampanhaDB = CampanhaDB.new()
 
 
 func _ready() -> void:
 	_carregar_registro_mapas()
+	obter_campanha_db()
+
+
+func obter_campanha_db() -> CampanhaDB:
+	if _campanha_db == null:
+		_campanha_db = CampanhaDB.new()
+	if _campanha_db.missoes_principais.is_empty():
+		_campanha_db.load_database()
+	return _campanha_db
+
+
+func pode_lancar_missao(mission_id: String) -> bool:
+	if CampaignState.modo_dev_desbloqueio:
+		return true
+	var db: CampanhaDB = obter_campanha_db()
+	return db.is_mission_unlocked(mission_id, CampaignState.missoes_concluidas)
 
 
 func _carregar_registro_mapas() -> void:
@@ -59,35 +77,125 @@ func resolver_cena_mapa(mission_id: String, bioma: String, fallback_cena: String
 	return MAPA_TATICO_FALLBACK
 
 
-func abrir_preparacao_para_missao(mission_data: Dictionary) -> void:
-	missao_atual = mission_data.duplicate(true)
-	if not missao_atual.has("id") or String(missao_atual.get("id", "")) == "":
-		missao_atual["id"] = String(missao_atual.get("pin_id", "m01_sabotagem_polvora"))
-	missao_atual_id = String(missao_atual["id"])
+func abrir_preparacao_para_missao(mission_data: Dictionary, trocar_cena: bool = true) -> bool:
+	ultimo_erro_lancamento = ""
+	var mid_cand: String = String(mission_data.get("id", ""))
+	if mid_cand == "":
+		mid_cand = String(mission_data.get("pin_id", "m01_sabotagem_polvora"))
+	if not pode_lancar_missao(mid_cand):
+		ultimo_erro_lancamento = "Missão '%s' ainda está bloqueada pelos pré-requisitos da campanha." % mid_cand
+		push_warning("MissionBridge: tentativa bloqueada de abrir preparação para missão trancada: " + mid_cand)
+		return false
+
+	var base_def: Dictionary = obter_campanha_db().get_mission_by_id(mid_cand)
+	var merged: Dictionary = base_def.duplicate(true) if not base_def.is_empty() else {}
+	for k_var: Variant in mission_data.keys():
+		merged[k_var] = mission_data[k_var]
+	missao_atual = merged
+	missao_atual["id"] = mid_cand
+	missao_atual_id = mid_cand
 	if not missao_atual.has("clima"):
 		missao_atual["clima"] = CampaignState.estacao_atual
 	missao_preparada.emit(missao_atual)
-	get_tree().change_scene_to_file(PREPARACAO_SCENE_PATH)
+	if trocar_cena and get_tree() != null:
+		get_tree().change_scene_to_file(PREPARACAO_SCENE_PATH)
+	return true
 
 
-func iniciar_incursao(guerreiro_ids: Array[String], consumiveis: Dictionary) -> void:
-	esquadrao_ids_selecionados = guerreiro_ids.duplicate()
-	consumiveis_levados = {}
-
-	LoadoutManager.limpar_mochila()
-	var equipe_dicts: Array[Dictionary] = []
-	for gid: String in esquadrao_ids_selecionados:
-		var gd: Dictionary = CampaignState.obter_guerreiro_por_id(gid)
-		if not gd.is_empty():
-			equipe_dicts.append(gd)
-	var max_slots: int = LoadoutManager.calcular_slots_max(equipe_dicts)
-
+func _normalizar_lote_consumiveis(consumiveis: Dictionary) -> Dictionary:
+	var norm: Dictionary = {}
 	for raw_id: Variant in consumiveis.keys():
 		var item_id: String = CampaignState.normalizar_item_id(String(raw_id))
 		var qtd: int = int(consumiveis[raw_id])
-		if qtd > 0 and CampaignState.consumir_do_inventario(item_id, qtd):
-			consumiveis_levados[item_id] = int(consumiveis_levados.get(item_id, 0)) + qtd
-			LoadoutManager.adicionar_item_mochila(item_id, qtd, max_slots)
+		if qtd == 0:
+			continue
+		norm[item_id] = int(norm.get(item_id, 0)) + qtd
+	return norm
+
+
+func _obter_equipe_dicts(guerreiro_ids: Array[String]) -> Array[Dictionary]:
+	var equipe_dicts: Array[Dictionary] = []
+	for gid: String in guerreiro_ids:
+		var gd: Dictionary = CampaignState.obter_guerreiro_por_id(gid)
+		if not gd.is_empty() and bool(gd.get("vivo", true)):
+			equipe_dicts.append(gd)
+	return equipe_dicts
+
+
+func validar_transacao_inventario(guerreiro_ids: Array[String], consumiveis: Dictionary) -> Dictionary:
+	var equipe_dicts: Array[Dictionary] = _obter_equipe_dicts(guerreiro_ids)
+	if equipe_dicts.is_empty():
+		return {"ok": false, "motivo": "Selecione ao menos 1 guerreiro vivo para a Travessia.", "lote": {}, "slots_max": LoadoutManager.slots_base}
+
+	var max_slots: int = LoadoutManager.calcular_slots_max(equipe_dicts)
+	var lote: Dictionary = _normalizar_lote_consumiveis(consumiveis)
+
+	for item_var: Variant in lote.keys():
+		var item_id: String = String(item_var)
+		var qtd: int = int(lote[item_id])
+		if qtd < 0:
+			return {"ok": false, "motivo": "Quantidade inválida para '%s'." % item_id, "lote": lote, "slots_max": max_slots}
+		var disponivel: int = int(CampaignState.inventario.get(item_id, 0))
+		if disponivel < qtd:
+			return {"ok": false, "motivo": "Estoque insuficiente na Aldeia para '%s' (%d/%d)." % [item_id, disponivel, qtd], "lote": lote, "slots_max": max_slots}
+
+	var val_mochila: Dictionary = LoadoutManager.validar_lote_mochila(lote, max_slots)
+	if not bool(val_mochila.get("ok", false)):
+		return {"ok": false, "motivo": String(val_mochila.get("motivo", "Capacidade do Aió excedida.")), "lote": lote, "slots_max": max_slots}
+
+	return {"ok": true, "motivo": "", "lote": lote, "slots_max": max_slots}
+
+
+func preparar_mochila_transacional(guerreiro_ids: Array[String], consumiveis: Dictionary) -> Dictionary:
+	var validacao: Dictionary = validar_transacao_inventario(guerreiro_ids, consumiveis)
+	if not bool(validacao.get("ok", false)):
+		return validacao
+
+	var lote: Dictionary = validacao.get("lote", {}) as Dictionary
+	var max_slots: int = int(validacao.get("slots_max", LoadoutManager.slots_base))
+	var backup_inventario: Dictionary = CampaignState.inventario.duplicate(true)
+
+	LoadoutManager.limpar_mochila()
+	consumiveis_levados = {}
+
+	for item_var: Variant in lote.keys():
+		var item_id: String = String(item_var)
+		var qtd: int = int(lote[item_id])
+		if qtd <= 0:
+			continue
+		var consumiu: bool = CampaignState.consumir_do_inventario(item_id, qtd)
+		var adicionou: bool = false
+		if consumiu:
+			adicionou = LoadoutManager.adicionar_item(item_id, qtd, max_slots)
+		if not consumiu or not adicionou:
+			CampaignState.inventario = backup_inventario
+			CampaignState.state_changed.emit()
+			CampaignState.resources_changed.emit()
+			LoadoutManager.limpar_mochila()
+			consumiveis_levados = {}
+			var msg_rb: String = "Falha transacional ao preparar '%s'; estoque da Aldeia restaurado." % item_id
+			push_warning("MissionBridge: " + msg_rb)
+			return {"ok": false, "motivo": msg_rb}
+		consumiveis_levados[item_id] = qtd
+
+	return {"ok": true, "motivo": "", "lote": lote, "slots_max": max_slots}
+
+
+func iniciar_incursao(guerreiro_ids: Array[String], consumiveis: Dictionary, trocar_cena: bool = true) -> bool:
+	ultimo_erro_lancamento = ""
+	var mid_check: String = missao_atual_id if missao_atual_id != "" else String(missao_atual.get("id", ""))
+	if not pode_lancar_missao(mid_check):
+		ultimo_erro_lancamento = "Missão '%s' bloqueada pelos pré-requisitos da campanha." % mid_check
+		push_warning("MissionBridge: tentativa bloqueada de iniciar incursão trancada: " + mid_check)
+		return false
+
+	var res_tx: Dictionary = preparar_mochila_transacional(guerreiro_ids, consumiveis)
+	if not bool(res_tx.get("ok", false)):
+		ultimo_erro_lancamento = String(res_tx.get("motivo", "Falha ao preparar esquadrão e mochila."))
+		push_warning("MissionBridge: incursão abortada na validação transacional: " + ultimo_erro_lancamento)
+		return false
+
+	esquadrao_ids_selecionados = guerreiro_ids.duplicate()
 
 	TacticalManager.reset_state()
 	var ervas_iniciais: int = int(LoadoutManager.mochila_atual.get("ervas_rituais", 0)) + int(LoadoutManager.mochila_atual.get("cataplasmas", 0))
@@ -100,7 +208,9 @@ func iniciar_incursao(guerreiro_ids: Array[String], consumiveis: Dictionary) -> 
 	var contexto: Dictionary = obter_contexto_tatico()
 	missao_iniciada.emit(contexto)
 
-	get_tree().change_scene_to_file(cena_alvo)
+	if trocar_cena and get_tree() != null:
+		get_tree().change_scene_to_file(cena_alvo)
+	return true
 
 
 func obter_contexto_tatico() -> Dictionary:

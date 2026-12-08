@@ -25,6 +25,81 @@ extends CanvasLayer
 ]
 
 var squad_ref: Node = null
+var _painel_objetivos: PanelContainer = null
+var _lista_objetivos_vbox: VBoxContainer = null
+var _titulo_missao_atual: String = ""
+var _objetivos_atuais: Array = []
+
+
+func atualizar_objetivos_missao(titulo_missao: String, objetivos: Array) -> void:
+	_titulo_missao_atual = titulo_missao
+	_objetivos_atuais = objetivos.duplicate(true)
+	_garantir_painel_objetivos()
+
+	for child: Node in _lista_objetivos_vbox.get_children():
+		child.queue_free()
+
+	var lbl_cab: Label = Label.new()
+	lbl_cab.text = titulo_missao if titulo_missao != "" else "Objetivos da Travessia"
+	lbl_cab.add_theme_font_size_override("font_size", 14)
+	lbl_cab.add_theme_color_override("font_color", Color(0.96, 0.85, 0.52, 1.0))
+	_lista_objetivos_vbox.add_child(lbl_cab)
+
+	var total: int = objetivos.size()
+	var feitos: int = 0
+	for item_var: Variant in objetivos:
+		if not (item_var is Dictionary):
+			continue
+		var obj: Dictionary = item_var as Dictionary
+		var done: bool = bool(obj.get("concluido", false))
+		if done:
+			feitos += 1
+		var rotulo: String = String(obj.get("rotulo", obj.get("id", "Objetivo")))
+		var lbl_item: Label = Label.new()
+		lbl_item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl_item.add_theme_font_size_override("font_size", 12)
+		lbl_item.text = ("%s %s" % ["[✓]" if done else "[ ]", rotulo])
+		lbl_item.add_theme_color_override("font_color", Color(0.55, 0.94, 0.62, 0.95) if done else Color(0.93, 0.92, 0.88, 0.98))
+		_lista_objetivos_vbox.add_child(lbl_item)
+
+	if is_instance_valid(lbl_obj):
+		if total > 0 and feitos >= total:
+			lbl_obj.text = "%s (%d/%d) — Recue até a Canoa de Extração!" % [titulo_missao, feitos, total]
+		elif total > 0:
+			lbl_obj.text = "%s (%d/%d objetivos)" % [titulo_missao, feitos, total]
+
+
+func _garantir_painel_objetivos() -> void:
+	if is_instance_valid(_painel_objetivos):
+		return
+	_painel_objetivos = PanelContainer.new()
+	_painel_objetivos.name = "PainelObjetivosMissao"
+	_painel_objetivos.anchor_left = 1.0
+	_painel_objetivos.anchor_right = 1.0
+	_painel_objetivos.anchor_top = 0.0
+	_painel_objetivos.anchor_bottom = 0.0
+	_painel_objetivos.offset_left = -360.0
+	_painel_objetivos.offset_right = -14.0
+	_painel_objetivos.offset_top = 56.0
+	_painel_objetivos.offset_bottom = 210.0
+	_painel_objetivos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.08, 0.07, 0.82)
+	sb.border_color = Color(0.68, 0.56, 0.30, 0.75)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
+	_painel_objetivos.add_theme_stylebox_override("panel", sb)
+
+	_lista_objetivos_vbox = VBoxContainer.new()
+	_lista_objetivos_vbox.add_theme_constant_override("separation", 4)
+	_lista_objetivos_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_painel_objetivos.add_child(_lista_objetivos_vbox)
+	add_child(_painel_objetivos)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

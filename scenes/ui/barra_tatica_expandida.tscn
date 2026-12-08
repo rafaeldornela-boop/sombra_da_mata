@@ -15,30 +15,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopStatus" type="PanelContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 14.0
-offset_top = 50.0
-offset_right = -14.0
-offset_bottom = 96.0
-grow_horizontal = 2
-
-[node name="HBox" type="HBoxContainer" parent="Root/TopStatus"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="LblInfoAcao" type="Label" parent="Root/TopStatus/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Pronto para incursão — Use Posturas, Subgrupos, Habilidades e Mochila."
-vertical_alignment = 1
-
-[node name="HBoxStatus" type="HBoxContainer" parent="Root/TopStatus/HBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
 [node name="BottomBar" type="PanelContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 12
@@ -46,77 +22,29 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -172.0
+offset_top = -102.0
 offset_right = -10.0
-offset_bottom = -8.0
+offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="VBox" type="VBoxContainer" parent="Root/BottomBar"]
+[node name="HBoxFaixa" type="HBoxContainer" parent="Root/BottomBar"]
 layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Linha1" type="HBoxContainer" parent="Root/BottomBar/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="SecPosturas" type="VBoxContainer" parent="Root/BottomBar/VBox/Linha1"]
-layout_mode = 2
-
-[node name="Lbl" type="Label" parent="Root/BottomBar/VBox/Linha1/SecPosturas"]
-layout_mode = 2
-text = "Posturas Táticas"
-
-[node name="RowPosturas" type="HBoxContainer" parent="Root/BottomBar/VBox/Linha1/SecPosturas"]
+[node name="RowRetratos" type="HBoxContainer" parent="Root/BottomBar/HBoxFaixa"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="SecGrupos" type="VBoxContainer" parent="Root/BottomBar/VBox/Linha1"]
+[node name="RowPosturas" type="HBoxContainer" parent="Root/BottomBar/HBoxFaixa"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="Lbl" type="Label" parent="Root/BottomBar/VBox/Linha1/SecGrupos"]
+[node name="RowGrupos" type="HBoxContainer" parent="Root/BottomBar/HBoxFaixa"]
 layout_mode = 2
-text = "Divisão de Grupo"
+theme_override_constants/separation = 4
 
-[node name="RowGrupos" type="HBoxContainer" parent="Root/BottomBar/VBox/Linha1/SecGrupos"]
+[node name="RowItens" type="HBoxContainer" parent="Root/BottomBar/HBoxFaixa"]
 layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="SecAcoes" type="VBoxContainer" parent="Root/BottomBar/VBox/Linha1"]
-layout_mode = 2
-
-[node name="Lbl" type="Label" parent="Root/BottomBar/VBox/Linha1/SecAcoes"]
-layout_mode = 2
-text = "Ações Táticas"
-
-[node name="RowAcoes" type="HBoxContainer" parent="Root/BottomBar/VBox/Linha1/SecAcoes"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Linha2" type="HBoxContainer" parent="Root/BottomBar/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="SecHabs" type="VBoxContainer" parent="Root/BottomBar/VBox/Linha2"]
-layout_mode = 2
-
-[node name="Lbl" type="Label" parent="Root/BottomBar/VBox/Linha2/SecHabs"]
-layout_mode = 2
-text = "Habilidades & 6 Espíritos-Guia"
-
-[node name="RowHabs" type="HBoxContainer" parent="Root/BottomBar/VBox/Linha2/SecHabs"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="SecItens" type="VBoxContainer" parent="Root/BottomBar/VBox/Linha2"]
-layout_mode = 2
-
-[node name="Lbl" type="Label" parent="Root/BottomBar/VBox/Linha2/SecItens"]
-layout_mode = 2
-text = "Mochila da Incursão (8 Itens)"
-
-[node name="RowItens" type="HBoxContainer" parent="Root/BottomBar/VBox/Linha2/SecItens"]
-layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4

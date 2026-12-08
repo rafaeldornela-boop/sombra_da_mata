@@ -129,7 +129,7 @@ func _testar_xp_espirito() -> void:
 	var r: Dictionary = ProgressaoManager.conceder_xp(guerreiro_demo, 140)
 	_log("[XP] +%d XP (Total: %d, Nível %d)" % [int(r["xp_ganho"]), int(r["xp_total"]), int(r["nivel_atual"])])
 	if bool(r["precisa_ritual_espirito"]):
-		ProgressaoManager.vincular_espirito_guia(guerreiro_demo, "onca_pintada")
+		ProgressaoManager.vincular_espirito_guia(guerreiro_demo, "onca_pintada", true)
 		_log("  -> Ritual na Oca do Pajé: vínculo selado com Espírito-Guia ONÇA-PINTADA!")
 	_atualizar_ficha()
 

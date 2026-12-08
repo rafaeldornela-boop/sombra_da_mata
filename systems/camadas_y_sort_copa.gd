@@ -71,8 +71,8 @@ static func anexar_marcador_silhueta(guerreiro_node: Node2D, cor_classe: Color =
 	marcador.z_index = Z_SILHUETA_ESQUADRAO
 
 	var anel: Line2D = Line2D.new()
-	anel.width = 2.5
-	anel.default_color = cor_classe
+	anel.width = 1.4
+	anel.default_color = Color(cor_classe.r, cor_classe.g, cor_classe.b, 0.35)
 	anel.closed = true
 	var pts: PackedVector2Array = PackedVector2Array()
 	for i: int in range(16):

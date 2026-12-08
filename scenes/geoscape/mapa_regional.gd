@@ -91,12 +91,10 @@ func _ready() -> void:
 func _build_clocks() -> void:
 	for c: Node in clocks_bar.get_children():
 		c.queue_free()
-	_bar_colonial = UIThemeManager.criar_barra_relogio_segmentada(
-		"Avanço Colonial",
+	_bar_colonial = UIThemeManager.criar_barra_avanco_colonial(
 		avanco_colonial,
 		10,
-		Color(0.86, 0.24, 0.18, 1.0),
-		"Avanço Colonial: mede a expansão portuguesa na bacia. Se atingir 10/10, a Aldeia cai em cerco."
+		"Mede a expansão portuguesa na bacia. Se atingir 10/10, a Aldeia cai em cerco."
 	)
 	clocks_bar.add_child(_bar_colonial)
 
@@ -153,8 +151,8 @@ func _update_top_bar() -> void:
 	]
 
 	if _bar_colonial != null:
-		UIThemeManager.atualizar_barra_relogio_segmentada(
-			_bar_colonial, "Avanço Colonial", avanco_colonial, 10, Color(0.86, 0.24, 0.18, 1.0)
+		UIThemeManager.atualizar_barra_avanco_colonial(
+			_bar_colonial, avanco_colonial, 10
 		)
 	if _bar_furia != null:
 		_bar_furia.visible = CampaignState.relogio_furia_visivel()
@@ -187,8 +185,6 @@ func _obter_missoes_disponiveis_ids() -> Array[String]:
 
 
 func _apply_act_filter() -> void:
-	var disp_ids: Array[String] = _obter_missoes_disponiveis_ids()
-
 	for child: Node in pins_root.get_children():
 		if not (child is PinoMapa):
 			continue
@@ -198,15 +194,14 @@ func _apply_act_filter() -> void:
 			pin.configurar_estado_missao(false, false)
 			continue
 
+		var disp_pin: Array[Dictionary] = campanha_db.get_available_missions_for_pin(pin.pin_id, CampaignState.missoes_concluidas)
+		var tem_disponivel: bool = not disp_pin.is_empty()
 		var linked: Array[Dictionary] = campanha_db.get_missions_for_pin(pin.pin_id)
-		var tem_disponivel: bool = false
 		var tem_concluida: bool = false
 		var matches_act: bool = false
 
 		for m: Dictionary in linked:
 			var mid: String = String(m.get("id", ""))
-			if disp_ids.has(mid):
-				tem_disponivel = true
 			if CampaignState.missoes_concluidas.has(mid):
 				tem_concluida = true
 			if ato_filtro == 0 or int(m.get("ato", 0)) == ato_filtro:
@@ -214,7 +209,7 @@ func _apply_act_filter() -> void:
 
 		if _dev_filter_mode:
 			pin.visible = matches_act
-			pin.configurar_estado_missao(tem_disponivel or (ato_filtro > 0 and matches_act), tem_concluida)
+			pin.configurar_estado_missao(tem_disponivel or (ato_filtro > 0 and matches_act), tem_concluida and not tem_disponivel)
 		else:
 			# Progressao estrita da historia: mostra apenas pinos com missoes disponiveis ou ja concluidas
 			pin.visible = tem_disponivel or tem_concluida
@@ -227,38 +222,81 @@ func _on_pin_selected(pin: PinoMapa) -> void:
 	lbl_meta.text = "%s  •  Ameaça: %s" % [pin.category, pin.threat_level]
 	lbl_desc.text = pin.description
 
-	var disp_ids: Array[String] = _obter_missoes_disponiveis_ids()
+	var next_avail: Dictionary = campanha_db.get_next_available_mission_for_pin(pin.pin_id, CampaignState.missoes_concluidas)
 	var linked: Array[Dictionary] = campanha_db.get_missions_for_pin(pin.pin_id)
-	if linked.size() > 0:
-		selected_mission = linked[0]
-		for m_cand: Dictionary in linked:
-			var cid: String = String(m_cand.get("id", ""))
-			if disp_ids.has(cid):
-				selected_mission = m_cand
-				break
-			if not CampaignState.missoes_concluidas.has(cid):
-				selected_mission = m_cand
 
-		var mid: String = String(selected_mission.get("id", ""))
-		var ja_feita: bool = CampaignState.missoes_concluidas.has(mid)
-		var disponivel: bool = disp_ids.has(mid) or _dev_filter_mode
+	if not next_avail.is_empty():
+		selected_mission = next_avail
 		var ato: int = int(selected_mission.get("ato", 1))
 		var m_title: String = String(selected_mission.get("titulo", ""))
 		var m_obj: String = String(selected_mission.get("objetivo", ""))
 		var m_bioma: String = String(selected_mission.get("bioma", ""))
 		var m_inc: int = int(selected_mission.get("persistencia_incursoes", 1))
-		var tag_feita: String = " [CONCLUÍDA]" if ja_feita else ""
 		var trav_lbl: String = "travessia" if m_inc == 1 else "travessias"
-		lbl_mission.text = "[ATO %d] %s%s (%s • %d %s)\nObjetivo: %s" % [
-			ato, m_title, tag_feita, m_bioma, m_inc, trav_lbl, m_obj
+		lbl_mission.text = "[ATO %d] %s (%s • %d %s)\nObjetivo: %s" % [
+			ato, m_title, m_bioma, m_inc, trav_lbl, m_obj
 		]
 		btn_launch.visible = true
-		btn_launch.disabled = not disponivel and not ja_feita
-		btn_launch.text = "PREPARAR TRAVESSIA" if not ja_feita else "REVISITAR TRAVESSIA"
-	else:
+		btn_launch.disabled = false
+		btn_launch.text = "PREPARAR TRAVESSIA"
+	elif linked.is_empty():
 		selected_mission = {}
 		lbl_mission.text = "Taba central de apoio. Retorne à Aldeia para gerir seu Bando e estruturas."
 		btn_launch.visible = false
+	else:
+		var locked_future: Dictionary = {}
+		var last_completed: Dictionary = {}
+		for m_cand: Dictionary in linked:
+			var cid: String = String(m_cand.get("id", ""))
+			if CampaignState.missoes_concluidas.has(cid):
+				last_completed = m_cand
+			elif locked_future.is_empty():
+				locked_future = m_cand
+
+		if not locked_future.is_empty():
+			var locked_id: String = String(locked_future.get("id", ""))
+			var missing_titles: Array[String] = campanha_db.get_missing_prerequisite_titles(locked_id, CampaignState.missoes_concluidas)
+			var req_txt: String = ", ".join(missing_titles) if not missing_titles.is_empty() else "Missões anteriores"
+			var ato_l: int = int(locked_future.get("ato", 1))
+			var title_l: String = String(locked_future.get("titulo", locked_id))
+			var obj_l: String = String(locked_future.get("objetivo", ""))
+			var bioma_l: String = String(locked_future.get("bioma", ""))
+			var inc_l: int = int(locked_future.get("persistencia_incursoes", 1))
+			var trav_l: String = "travessia" if inc_l == 1 else "travessias"
+
+			if _dev_filter_mode:
+				selected_mission = locked_future
+				lbl_mission.text = "[ATO %d] %s [DEV F9 - BLOQUEADA] (%s • %d %s)\nObjetivo: %s\nPré-requisitos pendentes: %s" % [
+					ato_l, title_l, bioma_l, inc_l, trav_l, obj_l, req_txt
+				]
+				btn_launch.visible = true
+				btn_launch.disabled = false
+				btn_launch.text = "PREPARAR TRAVESSIA [DEV]"
+			else:
+				selected_mission = {}
+				var prefixo_done: String = ""
+				if not last_completed.is_empty():
+					prefixo_done = "[CONCLUÍDA] %s\n\n" % String(last_completed.get("titulo", ""))
+				lbl_mission.text = "%s[ATO %d] %s [BLOQUEADA]\nPré-requisitos pendentes: %s" % [
+					prefixo_done, ato_l, title_l, req_txt
+				]
+				btn_launch.visible = true
+				btn_launch.disabled = true
+				btn_launch.text = "PREPARAR TRAVESSIA"
+		elif not last_completed.is_empty():
+			selected_mission = last_completed
+			var ato_c: int = int(last_completed.get("ato", 1))
+			var title_c: String = String(last_completed.get("titulo", ""))
+			var obj_c: String = String(last_completed.get("objetivo", ""))
+			var bioma_c: String = String(last_completed.get("bioma", ""))
+			var inc_c: int = int(last_completed.get("persistencia_incursoes", 1))
+			var trav_c: String = "travessia" if inc_c == 1 else "travessias"
+			lbl_mission.text = "[ATO %d] %s [CONCLUÍDA] (%s • %d %s)\nObjetivo: %s" % [
+				ato_c, title_c, bioma_c, inc_c, trav_c, obj_c
+			]
+			btn_launch.visible = true
+			btn_launch.disabled = false
+			btn_launch.text = "REVISITAR TRAVESSIA"
 
 	panel_info.visible = true
 	info_scroll.scroll_vertical = 0
@@ -266,6 +304,9 @@ func _on_pin_selected(pin: PinoMapa) -> void:
 
 func _on_launch_pressed() -> void:
 	if selected_mission.is_empty():
+		return
+	var mid: String = String(selected_mission.get("id", ""))
+	if not campanha_db.is_mission_unlocked(mid, CampaignState.missoes_concluidas) and not _dev_filter_mode:
 		return
 	var payload: Dictionary = selected_mission.duplicate(true)
 	payload["clima"] = clima_atual
@@ -283,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				ato_filtro = 0
 			_update_top_bar()
 			_apply_act_filter()
+			if panel_info.visible and selected_pin != null:
+				_on_pin_selected(selected_pin)
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventMouseButton:

@@ -62,10 +62,21 @@ func conceder_xp(guerreiro: Dictionary, quantidade_xp: int) -> Dictionary:
 	}
 
 
-func vincular_espirito_guia(guerreiro: Dictionary, espirito_id: String) -> bool:
+# Uso exclusivo de CampaignState.vincular_espirito() durante a campanha (ou sandbox autorizado).
+func vincular_espirito_guia(guerreiro: Dictionary, espirito_id: String, autorizado_campanha: bool = false) -> bool:
+	if not autorizado_campanha:
+		push_warning("ProgressaoManager: vincular_espirito_guia deve ser chamado via CampaignState.vincular_espirito().")
+		return false
 	if not espiritos.has(espirito_id):
 		return false
+	if not bool(guerreiro.get("vivo", true)):
+		return false
+	if int(guerreiro.get("nivel", 1)) < nivel_ritual_espirito:
+		return false
+	if String(guerreiro.get("espirito", "")) != "":
+		return false
 	guerreiro["espirito"] = espirito_id
+	guerreiro["espirito_guia"] = espirito_id
 	espirito_vinculado.emit(String(guerreiro.get("id", "")), espirito_id)
 	return true
 

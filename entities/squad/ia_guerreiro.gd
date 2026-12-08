@@ -36,7 +36,22 @@ static func decidir_acao(guerreiro: Dictionary, aliados: Array[Dictionary], inim
 			}
 
 	# 2. Se esta em Furtivo / Segurar Fogo e nao quebrou disciplina, mantem silencio
+	# So dispara se for descoberto a queima-roupa (nao oculto e distancia < 72px)
 	if postura == "FURTIVO_SEGURAR_FOGO" and not quebrou_disciplina:
+		if not oculto and not inimigos_visiveis.is_empty():
+			var prox: Dictionary = inimigos_visiveis[0]
+			for en_f: Dictionary in inimigos_visiveis:
+				if float(en_f.get("distancia", 999.0)) < float(prox.get("distancia", 999.0)):
+					prox = en_f
+			if float(prox.get("distancia", 999.0)) < 72.0:
+				var arma_qd: String = CombateRegras.escolher_arma_para_distancia(classe, float(prox.get("distancia", 50.0)))
+				return {
+					"acao": "atacar",
+					"alvo_id": String(prox.get("id", "")),
+					"arma_id": arma_qd,
+					"emboscada": false,
+					"motivo": "%s reage à queima-roupa!" % String(guerreiro.get("nome", gid))
+				}
 		return {
 			"acao": "manter_furtivo",
 			"alvo_id": "",
@@ -64,13 +79,22 @@ static func decidir_acao(guerreiro: Dictionary, aliados: Array[Dictionary], inim
 			"motivo": "%s mantém cobertura defensiva aguardando aproximação." % String(guerreiro.get("nome", gid))
 		}
 
-	# Lanceiro em Agressivo intercepta inimigos proximos que ameacam aliados
-	if classe == "lanceiro" and postura == "AGRESSIVO" and dist > 88.0 and dist < 175.0:
+	# Classes a distancia (Flecheiro, Raizeiro, Paje) recuam se inimigo encostar (< 95px)
+	if classe in ["arqueiro", "curandeiro", "paje"] and dist < 95.0 and postura != "AGRESSIVO":
+		return {
+			"acao": "manter_distancia",
+			"alvo_id": String(alvo.get("id", "")),
+			"arma_id": arma_id,
+			"motivo": "%s recua para manter distância ideal de disparo." % String(guerreiro.get("nome", gid))
+		}
+
+	# Lanceiro (Guarini) intercepta inimigos que ameacem aliados ou avancem em Agressivo
+	if classe == "lanceiro" and dist > 84.0 and dist < 190.0 and (postura == "AGRESSIVO" or dist < 135.0):
 		return {
 			"acao": "avancar_interceptar",
 			"alvo_id": String(alvo.get("id", "")),
 			"arma_id": "lanca_pesada",
-			"motivo": "Lanceiro avança para travar %s na linha de frente." % String(alvo.get("nome", "inimigo"))
+			"motivo": "Guarini avança para interceptar %s na linha de frente." % String(alvo.get("nome", "inimigo"))
 		}
 
 	# Ataque (melee ou distancia da propria classe!)
@@ -98,7 +122,7 @@ static func decidir_acao(guerreiro: Dictionary, aliados: Array[Dictionary], inim
 
 static func _encontrar_aliado_ferido(aliados: Array[Dictionary]) -> Dictionary:
 	var pior: Dictionary = {}
-	var menor_ratio: float = 0.65
+	var menor_ratio: float = 0.50
 	for a: Dictionary in aliados:
 		if not bool(a.get("vivo", true)):
 			continue
@@ -115,7 +139,7 @@ static func _encontrar_aliado_ferido(aliados: Array[Dictionary]) -> Dictionary:
 
 static func _encontrar_aliado_estressado(aliados: Array[Dictionary]) -> Dictionary:
 	var pior: Dictionary = {}
-	var maior_estresse: int = 58
+	var maior_estresse: int = 64
 	for a: Dictionary in aliados:
 		if not bool(a.get("vivo", true)):
 			continue

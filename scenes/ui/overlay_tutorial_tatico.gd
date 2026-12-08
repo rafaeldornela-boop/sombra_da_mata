@@ -20,6 +20,7 @@ func _ready() -> void:
 		ui_mgr.call("aplicar_tema", painel)
 
 	painel.visible = false
+	painel.offset_top = 68.0
 	btn_proximo.pressed.connect(avancar_passo)
 	btn_pular.pressed.connect(encerrar_tutorial)
 

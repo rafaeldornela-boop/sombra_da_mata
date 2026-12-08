@@ -12,7 +12,6 @@ const ZONES: Array[Dictionary] = [
 	{"id": "conselho", "pos": Vector2(0.51, 0.64), "icon": "fogueira_conselho", "sub": "Firmar alianças com povos vizinhos e expandir o Bando"},
 	{"id": "oficina", "pos": Vector2(0.70, 0.51), "icon": "oficina_guerrilha", "sub": "Forjar armas, munições e Ramo Contra-Colonial"},
 	{"id": "treino", "pos": Vector2(0.87, 0.58), "icon": "terreiro_treino", "sub": "Consagrar guerreiros e rotacionar os Bandos Onça, Harpia e Jiboia"},
-	{"id": "canoa", "pos": Vector2(0.79, 0.80), "icon": "cais_canoa", "sub": "Embarcar para o Mapa Regional e escolher a próxima Travessia"},
 ]
 
 const OBJETIVOS_ESTRUTURAS: Dictionary = {
@@ -127,12 +126,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_clocks() -> void:
 	for c: Node in clocks_bar.get_children():
 		c.queue_free()
-	_bar_colonial = UIThemeManager.criar_barra_relogio_segmentada(
-		"Avanço Colonial",
+	_bar_colonial = UIThemeManager.criar_barra_avanco_colonial(
 		CampaignState.avanco_colonial,
 		10,
-		Color(0.86, 0.24, 0.18, 1.0),
-		"Avanço Colonial: mede o cerco português sobre o território. Se chegar a 10/10, a Aldeia é cercada."
+		"Mede o cerco português sobre o território. Se chegar a 10/10, a Aldeia é cercada."
 	)
 	clocks_bar.add_child(_bar_colonial)
 
@@ -277,8 +274,8 @@ func _refresh_hud() -> void:
 	]
 
 	if _bar_colonial != null:
-		UIThemeManager.atualizar_barra_relogio_segmentada(
-			_bar_colonial, "Avanço Colonial", CampaignState.avanco_colonial, 10, Color(0.86, 0.24, 0.18, 1.0)
+		UIThemeManager.atualizar_barra_avanco_colonial(
+			_bar_colonial, CampaignState.avanco_colonial, 10
 		)
 	if _bar_furia != null:
 		_bar_furia.visible = CampaignState.relogio_furia_visivel()
@@ -428,6 +425,9 @@ func _build_paje_ui() -> void:
 		btn_pur.pressed.connect(func() -> void: CampaignState.purificar_guerreiro(idx_copy))
 		actions.add_child(btn_pur)
 
+		var ja_vinculado: bool = esp_id != ""
+		var nivel_ok: bool = int(g.get("nivel", 1)) >= ProgressaoManager.nivel_ritual_espirito
+
 		var opt_esp: OptionButton = OptionButton.new()
 		opt_esp.custom_minimum_size = Vector2(180, 36)
 		var sel_idx: int = 0
@@ -439,15 +439,31 @@ func _build_paje_ui() -> void:
 			if ek == esp_id:
 				sel_idx = e_i
 		opt_esp.selected = sel_idx
+		opt_esp.disabled = ja_vinculado or not nivel_ok
 		actions.add_child(opt_esp)
 
 		var btn_esp: Button = Button.new()
-		btn_esp.text = "Vincular (-8 Harm.)"
+		if ja_vinculado:
+			btn_esp.text = "Consagrado"
+			btn_esp.tooltip_text = "Vínculo espiritual permanente já consagrado."
+			btn_esp.disabled = true
+		elif not nivel_ok:
+			btn_esp.text = "Requer Nv.%d" % ProgressaoManager.nivel_ritual_espirito
+			btn_esp.tooltip_text = "Alcance o Nível %d para consagrar um Espírito-Guia." % ProgressaoManager.nivel_ritual_espirito
+			btn_esp.disabled = true
+		else:
+			btn_esp.text = "Vincular (-%d Harm.)" % CampaignState.CUSTO_HARMONIA_ESPIRITO
+			btn_esp.tooltip_text = "Consagra o Espírito-Guia selecionado permanentemente."
+			btn_esp.disabled = false
 		btn_esp.custom_minimum_size = Vector2(170, 36)
-		btn_esp.disabled = int(g.get("nivel", 1)) < ProgressaoManager.nivel_ritual_espirito
+		var gid_copy: String = String(g.get("id", ""))
 		btn_esp.pressed.connect(func() -> void:
 			var chosen_id: String = String(opt_esp.get_item_metadata(opt_esp.selected))
-			CampaignState.vincular_espirito(idx_copy, chosen_id)
+			var res: Dictionary = CampaignState.vincular_espirito(gid_copy, chosen_id)
+			if not bool(res.get("ok", false)):
+				var mot: String = String(res.get("motivo", ""))
+				if mot != "":
+					_show_toast(mot)
 		)
 		actions.add_child(btn_esp)
 

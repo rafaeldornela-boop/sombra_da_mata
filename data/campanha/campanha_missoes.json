@@ -91,7 +91,38 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_margem_rio.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m01_barril_polvora_oeste",
+          "tipo": "sabotagem",
+          "rotulo": "Sabotar barris de pólvora (Oeste)",
+          "ancora_idx": 0,
+          "interacao": "destruir",
+          "visual": "barris_polvora.png"
+        },
+        {
+          "id": "m01_barril_polvora_leste",
+          "tipo": "sabotagem",
+          "rotulo": "Sabotar barris de pólvora (Leste)",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "barris_polvora.png"
+        },
+        {
+          "id": "m01_gaiola_cativos",
+          "tipo": "resgate",
+          "rotulo": "Libertar cativos da gaiola",
+          "ancora_idx": 2,
+          "interacao": "interagir",
+          "visual": "gaiola_prisioneiros.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "arcabuzeiro", "quantidade": 3},
+        {"tipo": "couraceiro", "quantidade": 1}
+      ]
     },
     {
       "id": "m02_alianca_cachoeiras",
@@ -119,7 +150,30 @@
         "furia_da_mata": -1
       },
       "cena_tatica": "res://maps/mapa_tatico_01.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m02_interceptar_batedores",
+          "tipo": "interceptacao",
+          "rotulo": "Interceptar batedores coloniais",
+          "ancora_idx": 0,
+          "interacao": "abater",
+          "visual": "bandeira_portuguesa.png"
+        },
+        {
+          "id": "m02_fogueira_cachoeiras",
+          "tipo": "defesa",
+          "rotulo": "Alcançar e proteger a fogueira das Cachoeiras",
+          "ancora_idx": 1,
+          "interacao": "defender",
+          "visual": "fogueira_ritual.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "arcabuzeiro", "quantidade": 2},
+        {"tipo": "cao_caca", "quantidade": 1}
+      ]
     },
     {
       "id": "m03_ervas_ruinas",
@@ -149,7 +203,38 @@
         "furia_da_mata": -1
       },
       "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m03_muda_raiz_norte",
+          "tipo": "coleta",
+          "rotulo": "Colher muda de raiz-de-sombra (Norte)",
+          "ancora_idx": 0,
+          "interacao": "interagir",
+          "visual": "ervas_medicinais.png"
+        },
+        {
+          "id": "m03_muda_raiz_leste",
+          "tipo": "coleta",
+          "rotulo": "Colher muda de raiz-de-sombra (Leste)",
+          "ancora_idx": 1,
+          "interacao": "interagir",
+          "visual": "ervas_medicinais.png"
+        },
+        {
+          "id": "m03_inscricoes_petroglifos",
+          "tipo": "coleta",
+          "rotulo": "Estudar petróglifos antigos e última muda",
+          "ancora_idx": 2,
+          "interacao": "interagir",
+          "visual": "rocha_1.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "curupira", "quantidade": 1},
+        {"tipo": "arcabuzeiro", "quantidade": 1}
+      ]
     },
     {
       "id": "m04_rastros_curupira",
@@ -179,7 +264,31 @@
         "furia_da_mata": -1
       },
       "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m04_desarmar_armadilha_curupira",
+          "tipo": "sabotagem",
+          "rotulo": "Desarmar armadilhas de rastros invertidos",
+          "ancora_idx": 0,
+          "interacao": "interagir",
+          "visual": "armadilha_estacas.png"
+        },
+        {
+          "id": "m04_atrair_curupira_patrulha",
+          "tipo": "interceptacao",
+          "rotulo": "Atrair o Curupira contra os Arcabuzeiros",
+          "ancora_idx": 1,
+          "interacao": "interagir",
+          "visual": "fogueira_apagada.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "curupira", "quantidade": 1},
+        {"tipo": "arcabuzeiro", "quantidade": 2},
+        {"tipo": "couraceiro", "quantidade": 1}
+      ]
     },
     {
       "id": "m05_ponte_ilha",
@@ -207,7 +316,30 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_margem_rio.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m05_resgatar_pescador_margem",
+          "tipo": "resgate",
+          "rotulo": "Libertar pescadores capturados na margem",
+          "ancora_idx": 0,
+          "interacao": "interagir",
+          "visual": "gaiola_prisioneiros.png"
+        },
+        {
+          "id": "m05_liberar_ponte_ilha",
+          "tipo": "defesa",
+          "rotulo": "Assegurar a travessia da ilha fluvial",
+          "ancora_idx": 2,
+          "interacao": "defender",
+          "visual": "ponte_tronco.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "arcabuzeiro", "quantidade": 2}
+      ]
     },
     {
       "id": "m06_fogo_cruzado_boitata",
@@ -238,7 +370,31 @@
         "furia_da_mata": 1
       },
       "cena_tatica": "res://maps/mapa_charco_fogo.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m06_isca_fogo_cruzado",
+          "tipo": "interceptacao",
+          "rotulo": "Provocar fogo cruzado entre Couraceiros e Boitatá",
+          "ancora_idx": 0,
+          "interacao": "interagir",
+          "visual": "fogueira_ritual.png"
+        },
+        {
+          "id": "m06_recuperar_provisoes",
+          "tipo": "coleta",
+          "rotulo": "Recuperar provisões no charco em chamas",
+          "ancora_idx": 1,
+          "interacao": "interagir",
+          "visual": "caixas_municao.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "boitata", "quantidade": 1},
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "arcabuzeiro", "quantidade": 2}
+      ]
     },
     {
       "id": "m07_emboscada_foz",
@@ -267,7 +423,31 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_margem_rio.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m07_bote_colonial_oeste",
+          "tipo": "embarcacao",
+          "rotulo": "Afundar bote colonial de munição (Oeste)",
+          "ancora_idx": 0,
+          "interacao": "destruir",
+          "visual": "bote_colonial.png"
+        },
+        {
+          "id": "m07_bote_colonial_leste",
+          "tipo": "embarcacao",
+          "rotulo": "Afundar bote colonial de pólvora (Leste)",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "bote_colonial.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "arcabuzeiro", "quantidade": 3},
+        {"tipo": "couraceiro", "quantidade": 1},
+        {"tipo": "capitao_mato", "quantidade": 1}
+      ]
     },
     {
       "id": "m08_defesa_litoral_sul",
@@ -295,7 +475,30 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_tatico_01.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m08_defender_taba_sul",
+          "tipo": "defesa",
+          "rotulo": "Proteger as ocas do Povo do Litoral Sul",
+          "ancora_idx": 0,
+          "interacao": "defender",
+          "visual": "oca_aldeia.png"
+        },
+        {
+          "id": "m08_destruir_canhao_campanha",
+          "tipo": "canhao",
+          "rotulo": "Silenciar o canhão de campanha bandeirante",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "canhao_bronze.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "arcabuzeiro", "quantidade": 2}
+      ]
     },
     {
       "id": "m09_pantano_corpo_seco",
@@ -324,7 +527,30 @@
         "furia_da_mata": -2
       },
       "cena_tatica": "res://maps/mapa_pantano_seco.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m09_purificar_altar_oeste",
+          "tipo": "ritual",
+          "rotulo": "Purificar altar profanado com fogo (Oeste)",
+          "ancora_idx": 0,
+          "interacao": "interagir",
+          "visual": "fogueira_ritual.png"
+        },
+        {
+          "id": "m09_purificar_altar_leste",
+          "tipo": "ritual",
+          "rotulo": "Purificar altar do Corpo-Seco (Leste)",
+          "ancora_idx": 1,
+          "interacao": "interagir",
+          "visual": "fogueira_ritual.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "corpo_seco", "quantidade": 2},
+        {"tipo": "boitata", "quantidade": 1}
+      ]
     },
     {
       "id": "m10_bloqueio_bandeira_norte",
@@ -353,7 +579,31 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_tatico_01.tscn",
-      "persistencia_incursoes": 1
+      "persistencia_incursoes": 1,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m10_abater_capitao_bandeirante",
+          "tipo": "interceptacao",
+          "rotulo": "Interceptar o capitão bandeirante na trilha",
+          "ancora_idx": 0,
+          "interacao": "abater",
+          "visual": "tenda_colonial.png"
+        },
+        {
+          "id": "m10_destruir_mapas_bandeira",
+          "tipo": "sabotagem",
+          "rotulo": "Destruir cartas e suprimentos da Bandeira Norte",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "caixas_municao.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "capitao_mato", "quantidade": 1},
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "cao_caca", "quantidade": 1}
+      ]
     },
     {
       "id": "m11_resgate_gaiolas",
@@ -381,7 +631,32 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_margem_rio.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m11_arrombar_gaiola_norte",
+          "tipo": "resgate",
+          "rotulo": "Arrombar gaiola de prisioneiros (Norte)",
+          "ancora_idx": 2,
+          "interacao": "interagir",
+          "visual": "gaiola_prisioneiros.png"
+        },
+        {
+          "id": "m11_arrombar_gaiola_leste",
+          "tipo": "resgate",
+          "rotulo": "Arrombar gaiola sob guarda reforçada (Leste)",
+          "ancora_idx": 1,
+          "interacao": "interagir",
+          "visual": "gaiola_prisioneiros.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "arcabuzeiro", "quantidade": 2},
+        {"tipo": "capitao_mato", "quantidade": 1},
+        {"tipo": "cao_caca", "quantidade": 1}
+      ]
     },
     {
       "id": "m12_ritual_samauma",
@@ -412,7 +687,39 @@
         "furia_da_mata": -3
       },
       "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m12_ciclo_ritual_raizes",
+          "tipo": "ritual",
+          "rotulo": "1º Ciclo do Canto nas Raízes da Samaúma",
+          "ancora_idx": 0,
+          "interacao": "defender",
+          "visual": "fogueira_ritual.png"
+        },
+        {
+          "id": "m12_ciclo_ritual_tronco",
+          "tipo": "ritual",
+          "rotulo": "2º Ciclo do Canto no Altar Ancestral",
+          "ancora_idx": 2,
+          "interacao": "defender",
+          "visual": "oca_paje.png"
+        },
+        {
+          "id": "m12_ciclo_ritual_copa",
+          "tipo": "ritual",
+          "rotulo": "3º Ciclo de Apaziguamento da Samaúma",
+          "ancora_idx": 1,
+          "interacao": "defender",
+          "visual": "arvore.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "curupira", "quantidade": 1},
+        {"tipo": "jurupari", "quantidade": 1},
+        {"tipo": "arcabuzeiro", "quantidade": 2}
+      ]
     },
     {
       "id": "m13_covil_mapinguari",
@@ -441,7 +748,22 @@
         "furia_da_mata": -4
       },
       "cena_tatica": "res://maps/mapa_covil_mapinguari.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m13_derrotar_mapinguari",
+          "tipo": "chefe",
+          "rotulo": "Abater o Mapinguari na câmara da serra",
+          "ancora_idx": 0,
+          "interacao": "abater",
+          "visual": "rocha_2.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "mapinguari", "quantidade": 1},
+        {"tipo": "curupira", "quantidade": 1}
+      ]
     },
     {
       "id": "m14_assalto_forte",
@@ -470,7 +792,39 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_forte_colonial.tscn",
-      "persistencia_incursoes": 3
+      "persistencia_incursoes": 3,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m14_canhao_bateria_norte",
+          "tipo": "canhao",
+          "rotulo": "Silenciar canhão de bronze (Bateria Norte)",
+          "ancora_idx": 0,
+          "interacao": "destruir",
+          "visual": "canhao_bronze.png"
+        },
+        {
+          "id": "m14_canhao_bateria_central",
+          "tipo": "canhao",
+          "rotulo": "Silenciar canhão de bronze (Pátio Central)",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "canhao_bronze.png"
+        },
+        {
+          "id": "m14_torre_vigia_forte",
+          "tipo": "sabotagem",
+          "rotulo": "Derrubar torre de vigia e paliçada",
+          "ancora_idx": 2,
+          "interacao": "destruir",
+          "visual": "barricada_palicada.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "couraceiro", "quantidade": 2},
+        {"tipo": "arcabuzeiro", "quantidade": 3},
+        {"tipo": "capitao_mato", "quantidade": 1}
+      ]
     },
     {
       "id": "m15_fogo_nas_caravelas",
@@ -496,7 +850,39 @@
         "furia_da_mata": 0
       },
       "cena_tatica": "res://maps/mapa_forte_colonial.tscn",
-      "persistencia_incursoes": 2
+      "persistencia_incursoes": 2,
+      "condicao_vitoria": "todos_objetivos_e_extracao",
+      "objetivos_taticos": [
+        {
+          "id": "m15_sabotar_paiol_cais",
+          "tipo": "sabotagem",
+          "rotulo": "Sabotar paiol de pólvora do cais",
+          "ancora_idx": 0,
+          "interacao": "destruir",
+          "visual": "barris_polvora.png"
+        },
+        {
+          "id": "m15_incendiar_caravela_norte",
+          "tipo": "caravela",
+          "rotulo": "Incendiar caravela capitânia no cais",
+          "ancora_idx": 1,
+          "interacao": "destruir",
+          "visual": "bote_colonial.png"
+        },
+        {
+          "id": "m15_incendiar_caravela_sul",
+          "tipo": "caravela",
+          "rotulo": "Incendiar caravela de escolta no cais",
+          "ancora_idx": 2,
+          "interacao": "destruir",
+          "visual": "bote_colonial.png"
+        }
+      ],
+      "composicao_inimigos": [
+        {"tipo": "couraceiro", "quantidade": 3},
+        {"tipo": "arcabuzeiro", "quantidade": 3},
+        {"tipo": "capitao_mato", "quantidade": 1}
+      ]
     }
   ],
   "eventos_dinamicos": [

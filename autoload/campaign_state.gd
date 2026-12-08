@@ -9,6 +9,7 @@ signal mission_progress_updated(mission_id: String)
 signal state_message(msg: String)
 
 const SAVE_PATH: String = "user://sombra_da_mata_save.json"
+const CUSTO_HARMONIA_ESPIRITO: int = 8
 
 const ITEM_ALIASES: Dictionary = {
 	"cataplasma": "cataplasmas",
@@ -301,7 +302,7 @@ func iniciar_nova_campanha() -> void:
 			"id": "g_curandeiro_01",
 			"nome": "Iara",
 			"classe": "curandeiro",
-			"espirito": "onca_pintada",
+			"espirito": "",
 			"nivel": 1,
 			"xp": 40,
 			"hp": 95,
@@ -601,23 +602,70 @@ func purificar_trauma(guerreiro_idx: int) -> bool:
 	return purificar_guerreiro(guerreiro_idx)
 
 
-func vincular_espirito(idx: int, novo_espirito_id: String) -> bool:
-	if idx < 0 or idx >= elenco.size():
-		return false
-	var g: Dictionary = elenco[idx]
-	if int(g.get("nivel", 1)) < ProgressaoManager.nivel_ritual_espirito:
-		state_message.emit("%s precisa atingir Nível %d para novo vínculo espiritual." % [String(g.get("nome", "")), ProgressaoManager.nivel_ritual_espirito])
-		return false
-	if not gastar_recursos(0, 0, 0, 8):
-		return false
-	if not ProgressaoManager.vincular_espirito_guia(g, novo_espirito_id):
-		adicionar_recursos(0, 0, 0, 8)
-		return false
+func _resolver_guerreiro_por_ref(guerreiro_ref: Variant) -> Dictionary:
+	if guerreiro_ref is int:
+		var idx: int = int(guerreiro_ref)
+		if idx >= 0 and idx < elenco.size():
+			return elenco[idx]
+		return {}
+	var gid: String = String(guerreiro_ref)
+	if gid == "":
+		return {}
+	return obter_guerreiro_por_id(gid)
+
+
+func vincular_espirito(guerreiro_ref: Variant, novo_espirito_id: String) -> Dictionary:
+	var g: Dictionary = _resolver_guerreiro_por_ref(guerreiro_ref)
+	if g.is_empty():
+		var msg_nf: String = "Guerreiro não encontrado para vínculo espiritual."
+		state_message.emit(msg_nf)
+		return {"ok": false, "codigo": "guerreiro_inexistente", "motivo": msg_nf, "custo_harmonia": 0}
+
+	var nome_g: String = String(g.get("nome", ""))
+	if not bool(g.get("vivo", true)):
+		var msg_morto: String = "%s tombou em combate e não pode receber Espírito-Guia." % nome_g
+		state_message.emit(msg_morto)
+		return {"ok": false, "codigo": "guerreiro_morto", "motivo": msg_morto, "custo_harmonia": 0}
+
+	if not ProgressaoManager.espiritos.has(novo_espirito_id):
+		var msg_esp: String = "Espírito-Guia desconhecido: %s." % novo_espirito_id
+		state_message.emit(msg_esp)
+		return {"ok": false, "codigo": "espirito_invalido", "motivo": msg_esp, "custo_harmonia": 0}
+
+	var nivel_req: int = ProgressaoManager.nivel_ritual_espirito
+	if int(g.get("nivel", 1)) < nivel_req:
+		var msg_nv: String = "%s precisa atingir Nível %d para consagrar um Espírito-Guia." % [nome_g, nivel_req]
+		state_message.emit(msg_nv)
+		return {"ok": false, "codigo": "nivel_insuficiente", "motivo": msg_nv, "custo_harmonia": 0}
+
+	var esp_atual: String = String(g.get("espirito", ""))
+	if esp_atual != "":
+		var atual_info: Dictionary = ProgressaoManager.espiritos.get(esp_atual, {}) as Dictionary
+		var atual_nome: String = String(atual_info.get("nome", esp_atual))
+		var msg_perm: String = "%s já possui vínculo permanente com %s." % [nome_g, atual_nome]
+		state_message.emit(msg_perm)
+		return {"ok": false, "codigo": "ja_vinculado", "motivo": msg_perm, "custo_harmonia": 0}
+
+	if not tem_recursos(0, 0, 0, CUSTO_HARMONIA_ESPIRITO):
+		var msg_harm: String = "Harmonia insuficiente (%d/%d) para consagrar Espírito-Guia." % [harmonia, CUSTO_HARMONIA_ESPIRITO]
+		state_message.emit(msg_harm)
+		return {"ok": false, "codigo": "harmonia_insuficiente", "motivo": msg_harm, "custo_harmonia": CUSTO_HARMONIA_ESPIRITO}
+
+	if not gastar_recursos(0, 0, 0, CUSTO_HARMONIA_ESPIRITO):
+		return {"ok": false, "codigo": "harmonia_insuficiente", "motivo": "Harmonia insuficiente.", "custo_harmonia": CUSTO_HARMONIA_ESPIRITO}
+
+	if not ProgressaoManager.vincular_espirito_guia(g, novo_espirito_id, true):
+		adicionar_recursos(0, 0, 0, CUSTO_HARMONIA_ESPIRITO)
+		var msg_err: String = "Falha ao consagrar Espírito-Guia em %s." % nome_g
+		state_message.emit(msg_err)
+		return {"ok": false, "codigo": "erro_ritual", "motivo": msg_err, "custo_harmonia": 0}
+
 	sincronizar_guerreiro(g)
 	roster_changed.emit()
 	var esp_info: Dictionary = ProgressaoManager.espiritos.get(novo_espirito_id, {}) as Dictionary
-	state_message.emit("%s agora caminha sob o Espírito-Guia: %s." % [String(g.get("nome", "")), String(esp_info.get("nome", novo_espirito_id))])
-	return true
+	var msg_ok: String = "%s agora caminha sob o Espírito-Guia: %s." % [nome_g, String(esp_info.get("nome", novo_espirito_id))]
+	state_message.emit(msg_ok)
+	return {"ok": true, "codigo": "ok", "motivo": msg_ok, "custo_harmonia": CUSTO_HARMONIA_ESPIRITO}
 
 
 func curar_guerreiro(idx: int) -> bool:
@@ -813,15 +861,68 @@ func aplicar_estado_pos_missao_guerreiro(guerreiro_id: String, vida_final: int, 
 	roster_changed.emit()
 
 
-func existe_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+func existe_save(caminho: String = SAVE_PATH) -> bool:
+	return FileAccess.file_exists(caminho)
 
 
 func has_save_file() -> bool:
-	return existe_save()
+	return existe_save(SAVE_PATH)
 
 
-func salvar_campanha() -> bool:
+func _normalizar_guerreiro_carregado(raw_g: Dictionary) -> Dictionary:
+	var g: Dictionary = raw_g.duplicate(true)
+	g["id"] = String(g.get("id", ""))
+	g["nome"] = String(g.get("nome", ""))
+	g["classe"] = String(g.get("classe", "lanceiro"))
+	var esp_val: String = String(g.get("espirito", g.get("espirito_guia", "")))
+	g["espirito"] = esp_val
+	g["espirito_guia"] = esp_val
+	g["nivel"] = int(g.get("nivel", 1))
+	g["xp"] = int(g.get("xp", 0))
+	g["vivo"] = bool(g.get("vivo", true))
+	g["ativo_esquadrao"] = bool(g.get("ativo_esquadrao", false))
+	var esq_c: String = String(g.get("esquadrao_campanha", "A"))
+	g["esquadrao_campanha"] = esq_c if (esq_c in ["A", "B", "C"]) else "A"
+	g["estresse"] = clampi(int(g.get("estresse", 0)), 0, 100)
+	g["fadiga"] = clampi(int(g.get("fadiga", 0)), 0, 100)
+	g["ferimento"] = String(g.get("ferimento", "saudavel"))
+	g["dias_recuperacao"] = maxi(0, int(g.get("dias_recuperacao", 0)))
+	g["hemorragia"] = bool(g.get("hemorragia", false))
+	g["retrato"] = String(g.get("retrato", ""))
+	g["trauma"] = String(g.get("trauma", ""))
+
+	var tr_norm: Array[String] = []
+	var raw_tr: Variant = g.get("traumas", [])
+	if raw_tr is Array:
+		for item_tr: Variant in (raw_tr as Array):
+			var s_tr: String = String(item_tr)
+			if s_tr != "" and not tr_norm.has(s_tr):
+				tr_norm.append(s_tr)
+	g["traumas"] = tr_norm
+
+	var cic_norm: Array[String] = []
+	var raw_cic: Variant = g.get("cicatrizes", [])
+	if raw_cic is Array:
+		for item_cic: Variant in (raw_cic as Array):
+			var s_cic: String = String(item_cic)
+			if s_cic != "" and not cic_norm.has(s_cic):
+				cic_norm.append(s_cic)
+	g["cicatrizes"] = cic_norm
+
+	if not bool(g["vivo"]):
+		g["hp"] = 0
+		g["vida"] = 0
+		g["ativo_esquadrao"] = false
+	else:
+		var hp_val: int = int(g.get("hp", g.get("vida", 100)))
+		g["hp"] = hp_val
+		g["vida"] = hp_val
+
+	sincronizar_guerreiro(g)
+	return g
+
+
+func salvar_campanha(caminho: String = SAVE_PATH) -> bool:
 	var payload: Dictionary = {
 		"dia_atual": dia_atual,
 		"estacao_atual": estacao_atual,
@@ -835,17 +936,17 @@ func salvar_campanha() -> bool:
 		"dilema_pendente_geoscape": dilema_pendente_geoscape,
 		"desfecho_campanha": desfecho_campanha,
 		"esquadrao_ativo_campanha": esquadrao_ativo_campanha,
-		"pesquisas": pesquisas,
-		"pesquisas_concluidas": pesquisas_concluidas,
-		"aliancas": aliancas,
-		"aliancas_tribais": aliancas_tribais,
-		"tribos_descobertas": tribos_descobertas,
-		"missoes_concluidas": missoes_concluidas,
-		"progresso_missoes": progresso_missoes,
-		"inventario": inventario,
-		"elenco": elenco,
+		"pesquisas": pesquisas.duplicate(true),
+		"pesquisas_concluidas": pesquisas_concluidas.duplicate(),
+		"aliancas": aliancas.duplicate(true),
+		"aliancas_tribais": aliancas_tribais.duplicate(true),
+		"tribos_descobertas": tribos_descobertas.duplicate(true),
+		"missoes_concluidas": missoes_concluidas.duplicate(),
+		"progresso_missoes": progresso_missoes.duplicate(true),
+		"inventario": inventario.duplicate(true),
+		"elenco": elenco.duplicate(true),
 	}
-	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(caminho, FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_string(JSON.stringify(payload, "\t"))
@@ -854,14 +955,14 @@ func salvar_campanha() -> bool:
 	return true
 
 
-func save_campaign() -> bool:
-	return salvar_campanha()
+func save_campaign(caminho: String = SAVE_PATH) -> bool:
+	return salvar_campanha(caminho)
 
 
-func carregar_campanha() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+func carregar_campanha(caminho: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(caminho):
 		return false
-	var raw: String = FileAccess.get_file_as_string(SAVE_PATH)
+	var raw: String = FileAccess.get_file_as_string(caminho)
 	var parsed: Variant = JSON.parse_string(raw)
 	if not (parsed is Dictionary):
 		return false
@@ -879,20 +980,48 @@ func carregar_campanha() -> bool:
 	furia_da_mata = clampi(int(d.get("furia_da_mata", 1)), 0, 10)
 	dilema_pendente_geoscape = bool(d.get("dilema_pendente_geoscape", false))
 	desfecho_campanha = String(d.get("desfecho_campanha", ""))
-	esquadrao_ativo_campanha = String(d.get("esquadrao_ativo_campanha", "A"))
+	var esq_at: String = String(d.get("esquadrao_ativo_campanha", "A"))
+	esquadrao_ativo_campanha = esq_at if (esq_at in ["A", "B", "C"]) else "A"
+	modo_dev_desbloqueio = false
 
 	if d.get("pesquisas") is Dictionary:
-		pesquisas = d["pesquisas"] as Dictionary
+		var raw_pesq: Dictionary = d["pesquisas"] as Dictionary
+		for pid_var: Variant in raw_pesq.keys():
+			var pid: String = String(pid_var)
+			var p_val: Variant = raw_pesq[pid_var]
+			if p_val is Dictionary:
+				var pd: Dictionary = (p_val as Dictionary).duplicate(true)
+				pd["custo_botanica"] = int(pd.get("custo_botanica", 0))
+				pd["custo_espolio"] = int(pd.get("custo_espolio", 0))
+				pd["custo_harmonia"] = int(pd.get("custo_harmonia", 0))
+				pd["concluida"] = bool(pd.get("concluida", false))
+				pesquisas[pid] = pd
 	pesquisas_concluidas.clear()
 	for p: Variant in (d.get("pesquisas_concluidas", []) as Array):
-		pesquisas_concluidas.append(String(p))
+		var p_str: String = String(p)
+		if p_str != "" and not pesquisas_concluidas.has(p_str):
+			pesquisas_concluidas.append(p_str)
+		if pesquisas.has(p_str) and pesquisas[p_str] is Dictionary:
+			(pesquisas[p_str] as Dictionary)["concluida"] = true
 
 	if d.get("aliancas") is Dictionary:
-		aliancas = d["aliancas"] as Dictionary
+		var raw_al: Dictionary = d["aliancas"] as Dictionary
+		for tid_var: Variant in raw_al.keys():
+			var tid: String = String(tid_var)
+			var a_val: Variant = raw_al[tid_var]
+			if a_val is Dictionary:
+				var ad: Dictionary = (a_val as Dictionary).duplicate(true)
+				ad["custo_harmonia"] = int(ad.get("custo_harmonia", 12))
+				ad["status"] = String(ad.get("status", "Neutra"))
+				aliancas[tid] = ad
 	if d.get("aliancas_tribais") is Dictionary:
-		aliancas_tribais = d["aliancas_tribais"] as Dictionary
+		var raw_at: Dictionary = d["aliancas_tribais"] as Dictionary
+		for tid_at: Variant in raw_at.keys():
+			aliancas_tribais[String(tid_at)] = bool(raw_at[tid_at])
 	if d.get("tribos_descobertas") is Dictionary:
-		tribos_descobertas = d["tribos_descobertas"] as Dictionary
+		var raw_td: Dictionary = d["tribos_descobertas"] as Dictionary
+		for tid_td: Variant in raw_td.keys():
+			tribos_descobertas[String(tid_td)] = bool(raw_td[tid_td])
 	else:
 		tribos_descobertas = {
 			"tribo_cachoeiras": false,
@@ -903,19 +1032,43 @@ func carregar_campanha() -> bool:
 
 	missoes_concluidas.clear()
 	for m: Variant in (d.get("missoes_concluidas", []) as Array):
-		missoes_concluidas.append(String(m))
+		var mid_s: String = String(m)
+		if mid_s != "" and not missoes_concluidas.has(mid_s):
+			missoes_concluidas.append(mid_s)
 
+	progresso_missoes.clear()
 	if d.get("progresso_missoes") is Dictionary:
-		progresso_missoes = d["progresso_missoes"] as Dictionary
+		var raw_pm: Dictionary = d["progresso_missoes"] as Dictionary
+		for mid_var: Variant in raw_pm.keys():
+			var mid_k: String = String(mid_var)
+			var pm_val: Variant = raw_pm[mid_var]
+			if pm_val is Dictionary:
+				var pm_d: Dictionary = pm_val as Dictionary
+				var objs_norm: Array[String] = []
+				var raw_objs: Variant = pm_d.get("objetivos_feitos", [])
+				if raw_objs is Array:
+					for o_var: Variant in (raw_objs as Array):
+						var o_s: String = String(o_var)
+						if o_s != "" and not objs_norm.has(o_s):
+							objs_norm.append(o_s)
+				progresso_missoes[mid_k] = {
+					"objetivos_feitos": objs_norm,
+					"nivel_reforco": int(pm_d.get("nivel_reforco", 0)),
+					"visitas": int(pm_d.get("visitas", 0)),
+				}
+
+	inventario.clear()
 	if d.get("inventario") is Dictionary:
-		inventario = d["inventario"] as Dictionary
+		var raw_inv: Dictionary = d["inventario"] as Dictionary
+		for item_var: Variant in raw_inv.keys():
+			var item_k: String = normalizar_item_id(String(item_var))
+			inventario[item_k] = maxi(0, int(raw_inv[item_var]))
 
 	elenco.clear()
 	for item: Variant in (d.get("elenco", []) as Array):
 		if item is Dictionary:
-			var g: Dictionary = item as Dictionary
-			sincronizar_guerreiro(g)
-			elenco.append(g)
+			var g_norm: Dictionary = _normalizar_guerreiro_carregado(item as Dictionary)
+			elenco.append(g_norm)
 
 	_sincronizar_esquadroes_tatica()
 	state_changed.emit()
@@ -926,5 +1079,5 @@ func carregar_campanha() -> bool:
 	return true
 
 
-func load_campaign() -> bool:
-	return carregar_campanha()
+func load_campaign(caminho: String = SAVE_PATH) -> bool:
+	return carregar_campanha(caminho)
