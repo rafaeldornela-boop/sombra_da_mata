@@ -13,6 +13,10 @@ class_name Guerreiro
 @export var anim_fps: float = 9.5
 @export var move_speed: float = 95.0
 @export var classe_id: String = ""
+@export var raio_coleira_defensivo: float = 140.0
+@export var raio_coleira_agressivo: float = 240.0
+@export var intervalo_percepcao: float = 0.18
+@export var intervalo_decisao_ia: float = 0.20
 
 var guerreiro_id: String = ""
 var nome_exibicao: String = ""
@@ -54,9 +58,15 @@ var last_dir_row: int = 0
 var last_flip_h: bool = false
 var active_sheet_tag: String = ""
 var em_cobertura: bool = false
+var posicao_ancora_ordem: Vector2 = Vector2.ZERO
+var acao_autonoma_atual: String = ""
 var _ordem_manual_ativa: bool = false
 var _cover_seek_timer: float = 0.0
 var _sob_fogo_timer: float = 0.0
+var _acum_percepcao: float = 0.0
+var _acum_decisao_ia: float = 0.0
+var _contagem_ticks_percepcao: int = 0
+var _contagem_ticks_ia: int = 0
 
 @onready var nav_agent: NavigationAgent2D = $NavigationAgent2D
 @onready var detector_mata: Area2D = $DetectorMata
@@ -121,6 +131,10 @@ func _ready() -> void:
 		nav_agent.avoidance_enabled = true
 		nav_agent.radius = 18.0
 
+	posicao_ancora_ordem = global_position
+	_acum_percepcao = randf_range(0.0, intervalo_percepcao)
+	_acum_decisao_ia = randf_range(0.0, intervalo_decisao_ia)
+
 
 func aplicar_dados_campanha(g_dict: Dictionary) -> void:
 	dados_campanha = g_dict.duplicate(true)
@@ -173,12 +187,41 @@ func _on_foliage_exited(_a: Area2D) -> void:
 	queue_redraw()
 
 
+func _projetar_ponto_nav(ponto: Vector2) -> Vector2:
+	if not is_inside_tree():
+		return ponto
+	var map_rid: RID = get_world_2d().navigation_map
+	if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0:
+		return NavigationServer2D.map_get_closest_point(map_rid, ponto)
+	return ponto
+
+
 func set_move_target(pos: Vector2, manual: bool = false) -> void:
 	if alive and nav_agent != null:
-		nav_agent.target_position = pos
+		var destino: Vector2 = _projetar_ponto_nav(pos)
+		nav_agent.target_position = destino
 		if manual:
+			posicao_ancora_ordem = destino
+			acao_autonoma_atual = ""
 			_ordem_manual_ativa = true
 			_cover_seek_timer = 1.6
+
+
+func _aplicar_destino_autonomo(destino_bruto: Vector2, postura: String, acao_nome: String) -> bool:
+	if not alive or nav_agent == null:
+		return false
+	if _ordem_manual_ativa or postura == TaticaEsquadrao.POSTURA_FURTIVO:
+		return false
+	var ancora: Vector2 = posicao_ancora_ordem
+	var raio_max: float = raio_coleira_defensivo if postura == TaticaEsquadrao.POSTURA_DEFENSIVO else raio_coleira_agressivo
+	var destino_limitado: Vector2 = destino_bruto
+	var desloc: Vector2 = destino_bruto - ancora
+	if desloc.length() > raio_max:
+		destino_limitado = ancora + desloc.normalized() * raio_max
+	var destino_final: Vector2 = _projetar_ponto_nav(destino_limitado)
+	nav_agent.target_position = destino_final
+	acao_autonoma_atual = acao_nome
+	return true
 
 
 func trigger_action_animation(duration: float = 0.60, aim_target: Vector2 = Vector2.ZERO) -> void:
@@ -436,14 +479,23 @@ func _physics_process(delta: float) -> void:
 
 	_cover_seek_timer = maxf(0.0, _cover_seek_timer - delta)
 	_sob_fogo_timer = maxf(0.0, _sob_fogo_timer - delta)
-	_atualizar_estado_cobertura()
+
+	_acum_percepcao += delta
+	if _acum_percepcao >= intervalo_percepcao:
+		_acum_percepcao -= intervalo_percepcao
+		_contagem_ticks_percepcao += 1
+		_atualizar_estado_cobertura()
 
 	attack_timer = maxf(0.0, attack_timer - delta)
 	action_anim_timer = maxf(0.0, action_anim_timer - delta)
 	shot_flash_timer = maxf(0.0, shot_flash_timer - delta)
 
-	if attack_timer <= 0.0 and atordoado_timer <= 0.0:
-		_processar_ia_autonoma()
+	_acum_decisao_ia += delta
+	if _acum_decisao_ia >= intervalo_decisao_ia:
+		_acum_decisao_ia -= intervalo_decisao_ia
+		_contagem_ticks_ia += 1
+		if atordoado_timer <= 0.0:
+			_processar_ia_autonoma()
 
 	_update_spritesheet_animation(delta)
 	if sprite != null:
@@ -659,6 +711,9 @@ func _processar_ia_autonoma() -> void:
 	var acao: String = String(dec.get("acao", "manter_formacao"))
 
 	if acao == "curar_aliado":
+		acao_autonoma_atual = acao
+		if attack_timer > 0.0:
+			return
 		var aid: String = String(dec.get("alvo_id", ""))
 		if mapa_aliados.has(aid):
 			var alvo_al: Guerreiro = mapa_aliados[aid] as Guerreiro
@@ -671,6 +726,9 @@ func _processar_ia_autonoma() -> void:
 		return
 
 	if acao == "canto_calmaria":
+		acao_autonoma_atual = acao
+		if attack_timer > 0.0:
+			return
 		trigger_action_animation(0.7)
 		for ag_v: Variant in mapa_aliados.values():
 			var ag2: Guerreiro = ag_v as Guerreiro
@@ -684,28 +742,48 @@ func _processar_ia_autonoma() -> void:
 
 	if acao == "manter_distancia":
 		var tid_rec: String = String(dec.get("alvo_id", ""))
-		if mapa_inimigos.has(tid_rec) and not _ordem_manual_ativa:
+		if mapa_inimigos.has(tid_rec):
 			var alvo_rec: Node2D = mapa_inimigos[tid_rec] as Node2D
 			var away_dir: Vector2 = (global_position - alvo_rec.global_position).normalized()
 			if away_dir == Vector2.ZERO:
 				away_dir = Vector2.LEFT
-			set_move_target(global_position + away_dir * 110.0, false)
+			_aplicar_destino_autonomo(global_position + away_dir * 115.0, postura, "manter_distancia")
 		return
 
 	if acao == "avancar_interceptar":
 		var tid_int: String = String(dec.get("alvo_id", ""))
-		if mapa_inimigos.has(tid_int) and not _ordem_manual_ativa:
+		if mapa_inimigos.has(tid_int):
 			var alvo_int: Node2D = mapa_inimigos[tid_int] as Node2D
-			set_move_target(alvo_int.global_position, false)
+			_aplicar_destino_autonomo(alvo_int.global_position, postura, "avancar_interceptar")
+		return
+
+	if acao == "reposicionar_para_alcance":
+		var tid_rep: String = String(dec.get("alvo_id", ""))
+		if mapa_inimigos.has(tid_rep):
+			var alvo_rep: Node2D = mapa_inimigos[tid_rep] as Node2D
+			var arma_rep_id: String = String(dec.get("arma_id", CombateRegras.escolher_arma_para_distancia(classe_id, global_position.distance_to(alvo_rep.global_position))))
+			var arma_rep: Dictionary = CombateRegras.obter_arma(arma_rep_id)
+			var alc_ideal: float = maxf(64.0, float(arma_rep.get("alcance_px", 220.0)) * 0.78)
+			var dir_para_eu: Vector2 = alvo_rep.global_position.direction_to(global_position)
+			if dir_para_eu == Vector2.ZERO:
+				dir_para_eu = Vector2.LEFT
+			var ponto_ideal: Vector2 = alvo_rep.global_position + dir_para_eu * alc_ideal
+			_aplicar_destino_autonomo(ponto_ideal, postura, "reposicionar_para_alcance")
 		return
 
 	if acao == "atacar":
+		acao_autonoma_atual = "atacar"
+		if attack_timer > 0.0:
+			return
 		var tid: String = String(dec.get("alvo_id", ""))
 		if not mapa_inimigos.has(tid):
 			return
 		var alvo_en: Node2D = mapa_inimigos[tid] as Node2D
 		var arma_id: String = String(dec.get("arma_id", CombateRegras.escolher_arma_para_distancia(classe_id, global_position.distance_to(alvo_en.global_position))))
 		_executar_ataque_combate_regras(alvo_en, arma_id, bool(dec.get("emboscada", false)), postura)
+		return
+
+	acao_autonoma_atual = acao
 
 
 func _executar_ataque_combate_regras(alvo_en: Node2D, arma_id: String, is_emboscada: bool, postura: String) -> void:

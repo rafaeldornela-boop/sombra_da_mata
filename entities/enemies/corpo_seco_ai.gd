@@ -16,10 +16,15 @@ enum Estado { CAMUFLADO, RASTEJANDO, BOTE, EM_CHAMAS }
 @export var dano_bote: float = 30.0
 @export var estresse_bote: float = 22.0
 @export var faccoes_hostis: Array[String] = ["esquadrao", "portugueses"]
+@export var intervalo_percepcao: float = 0.18
 
 var vida: float = 135.0
 var estado: Estado = Estado.CAMUFLADO
 var alvo_atual: Node2D = null
+var nav_agent: NavigationAgent2D = null
+var _acum_percepcao: float = 0.0
+var _contagem_ticks_percepcao: int = 0
+var _vitima_cache: Node2D = null
 var timer_chamas: float = 0.0
 var timer_ataque: float = 0.0
 var rooted_timer: float = 0.0
@@ -47,7 +52,45 @@ func _ready() -> void:
 	add_to_group("folclore")
 	collision_layer = 8
 	collision_mask = 1
+	_garantir_nav_agent()
+	_acum_percepcao = randf_range(0.0, maxf(0.01, intervalo_percepcao))
 	_atualizar_camuflagem_visual(0.0)
+
+
+func _garantir_nav_agent() -> void:
+	nav_agent = get_node_or_null("NavigationAgent2D") as NavigationAgent2D
+	if nav_agent == null:
+		nav_agent = NavigationAgent2D.new()
+		nav_agent.name = "NavigationAgent2D"
+		nav_agent.path_desired_distance = 12.0
+		nav_agent.target_desired_distance = 14.0
+		nav_agent.avoidance_enabled = false
+		add_child(nav_agent)
+
+
+func _projetar_ponto_nav(ponto: Vector2) -> Vector2:
+	if nav_agent == null or not is_inside_tree():
+		return ponto
+	var map_rid: RID = nav_agent.get_navigation_map()
+	if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0:
+		return NavigationServer2D.map_get_closest_point(map_rid, ponto)
+	return ponto
+
+
+func _mover_com_nav(destino: Vector2, velocidade_mov: float) -> Vector2:
+	if nav_agent == null:
+		_garantir_nav_agent()
+	var destino_nav: Vector2 = _projetar_ponto_nav(destino)
+	var dir: Vector2 = global_position.direction_to(destino_nav)
+	if nav_agent != null:
+		nav_agent.target_position = destino_nav
+		if is_inside_tree():
+			var map_rid: RID = nav_agent.get_navigation_map()
+			if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0 and not nav_agent.is_navigation_finished():
+				var next_pos: Vector2 = nav_agent.get_next_path_position()
+				if global_position.distance_to(next_pos) > 2.0:
+					dir = global_position.direction_to(next_pos)
+	return dir * velocidade_mov
 
 
 func _physics_process(delta: float) -> void:
@@ -63,6 +106,14 @@ func _physics_process(delta: float) -> void:
 	if vida <= 0.0:
 		return
 
+	_acum_percepcao += delta
+	if _acum_percepcao >= intervalo_percepcao:
+		_acum_percepcao = fmod(_acum_percepcao, maxf(0.01, intervalo_percepcao))
+		_contagem_ticks_percepcao += 1
+		_vitima_cache = _selecionar_ultimo_da_fila()
+	elif _vitima_cache != null and not is_instance_valid(_vitima_cache):
+		_vitima_cache = null
+
 	if (rooted_timer > 0.0 or enredamento_timer > 0.0 or atordoado_timer > 0.0) and estado != Estado.EM_CHAMAS:
 		velocity = Vector2.ZERO
 	else:
@@ -70,7 +121,7 @@ func _physics_process(delta: float) -> void:
 		match estado:
 			Estado.CAMUFLADO:
 				velocity = Vector2.ZERO
-				var vitima_fila: Node2D = _selecionar_ultimo_da_fila()
+				var vitima_fila: Node2D = _vitima_cache
 				if is_instance_valid(vitima_fila):
 					if global_position.distance_to(vitima_fila.global_position) <= raio_gatilho_emboscada:
 						alvo_atual = vitima_fila
@@ -80,7 +131,7 @@ func _physics_process(delta: float) -> void:
 
 			Estado.RASTEJANDO:
 				if not is_instance_valid(alvo_atual):
-					alvo_atual = _selecionar_ultimo_da_fila()
+					alvo_atual = _vitima_cache
 				if not is_instance_valid(alvo_atual):
 					estado = Estado.CAMUFLADO
 				else:
@@ -88,7 +139,7 @@ func _physics_process(delta: float) -> void:
 					if dist <= 130.0:
 						estado = Estado.BOTE
 					else:
-						velocity = global_position.direction_to(alvo_atual.global_position) * (velocidade_rastejo * vel_mult)
+						velocity = _mover_com_nav(alvo_atual.global_position, velocidade_rastejo * vel_mult)
 
 			Estado.BOTE:
 				if not is_instance_valid(alvo_atual):
@@ -103,7 +154,8 @@ func _physics_process(delta: float) -> void:
 			Estado.EM_CHAMAS:
 				timer_chamas -= delta
 				if is_instance_valid(alvo_atual):
-					velocity = alvo_atual.global_position.direction_to(global_position) * (velocidade_rastejo * 1.1 * vel_mult)
+					var destino_fuga: Vector2 = global_position + alvo_atual.global_position.direction_to(global_position) * 160.0
+					velocity = _mover_com_nav(destino_fuga, velocidade_rastejo * 1.1 * vel_mult)
 				else:
 					velocity = Vector2.ZERO
 				vida -= 10.0 * delta

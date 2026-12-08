@@ -80,7 +80,7 @@ static func decidir_acao(guerreiro: Dictionary, aliados: Array[Dictionary], inim
 		}
 
 	# Classes a distancia (Flecheiro, Raizeiro, Paje) recuam se inimigo encostar (< 95px)
-	if classe in ["arqueiro", "curandeiro", "paje"] and dist < 95.0 and postura != "AGRESSIVO":
+	if classe in ["arqueiro", "curandeiro", "paje"] and dist < 95.0:
 		return {
 			"acao": "manter_distancia",
 			"alvo_id": String(alvo.get("id", "")),
@@ -88,8 +88,8 @@ static func decidir_acao(guerreiro: Dictionary, aliados: Array[Dictionary], inim
 			"motivo": "%s recua para manter distância ideal de disparo." % String(guerreiro.get("nome", gid))
 		}
 
-	# Lanceiro (Guarini) intercepta inimigos que ameacem aliados ou avancem em Agressivo
-	if classe == "lanceiro" and dist > 84.0 and dist < 190.0 and (postura == "AGRESSIVO" or dist < 135.0):
+	# Lanceiro (Guarini) intercepta inimigos que ameacem aliados ou avancem em Agressivo/Foco
+	if classe == "lanceiro" and dist > 84.0 and dist < 240.0 and (postura == "AGRESSIVO" or postura == "FOCO_DE_FOGO" or dist < 135.0):
 		return {
 			"acao": "avancar_interceptar",
 			"alvo_id": String(alvo.get("id", "")),

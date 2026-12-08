@@ -9,9 +9,13 @@ signal furtividade_farejada(guerreiro: Node2D)
 @export var armadura: int = 0
 @export var velocidade_caca: float = 225.0
 @export var raio_olfato_px: float = 210.0
+@export var intervalo_percepcao: float = 0.18
 
 var hp_atual: int = 75
 var alvo_atual: Node2D = null
+var nav_agent: NavigationAgent2D = null
+var _acum_percepcao: float = 0.0
+var _contagem_ticks_percepcao: int = 0
 var cooldown_mordida: float = 0.0
 var rooted_timer: float = 0.0
 var _anim_t: float = 0.0
@@ -27,6 +31,44 @@ func _ready() -> void:
 	add_to_group("farejadores")
 	collision_layer = 4
 	collision_mask = 1
+	_garantir_nav_agent()
+	_acum_percepcao = randf_range(0.0, maxf(0.01, intervalo_percepcao))
+
+
+func _garantir_nav_agent() -> void:
+	nav_agent = get_node_or_null("NavigationAgent2D") as NavigationAgent2D
+	if nav_agent == null:
+		nav_agent = NavigationAgent2D.new()
+		nav_agent.name = "NavigationAgent2D"
+		nav_agent.path_desired_distance = 12.0
+		nav_agent.target_desired_distance = 14.0
+		nav_agent.avoidance_enabled = false
+		add_child(nav_agent)
+
+
+func _projetar_ponto_nav(ponto: Vector2) -> Vector2:
+	if nav_agent == null or not is_inside_tree():
+		return ponto
+	var map_rid: RID = nav_agent.get_navigation_map()
+	if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0:
+		return NavigationServer2D.map_get_closest_point(map_rid, ponto)
+	return ponto
+
+
+func _mover_com_nav(destino: Vector2, velocidade_mov: float) -> Vector2:
+	if nav_agent == null:
+		_garantir_nav_agent()
+	var destino_nav: Vector2 = _projetar_ponto_nav(destino)
+	var dir: Vector2 = global_position.direction_to(destino_nav)
+	if nav_agent != null:
+		nav_agent.target_position = destino_nav
+		if is_inside_tree():
+			var map_rid: RID = nav_agent.get_navigation_map()
+			if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0 and not nav_agent.is_navigation_finished():
+				var next_pos: Vector2 = nav_agent.get_next_path_position()
+				if global_position.distance_to(next_pos) > 2.0:
+					dir = global_position.direction_to(next_pos)
+	return dir * velocidade_mov
 
 
 func _physics_process(delta: float) -> void:
@@ -35,13 +77,20 @@ func _physics_process(delta: float) -> void:
 	if cooldown_mordida > 0.0:
 		cooldown_mordida = maxf(0.0, cooldown_mordida - delta)
 
-	_farejar_guerreiros_ocultos()
+	_acum_percepcao += delta
+	if _acum_percepcao >= intervalo_percepcao:
+		_acum_percepcao = fmod(_acum_percepcao, maxf(0.01, intervalo_percepcao))
+		_contagem_ticks_percepcao += 1
+		_farejar_guerreiros_ocultos()
+	elif alvo_atual != null and not is_instance_valid(alvo_atual):
+		alvo_atual = null
+
 	if rooted_timer <= 0.0 and alvo_atual != null and is_instance_valid(alvo_atual):
 		var dist: float = global_position.distance_to(alvo_atual.global_position)
 		if dist > 42.0:
-			var dir: Vector2 = (alvo_atual.global_position - global_position).normalized()
-			velocity = dir * velocidade_caca
-			sprite.flip_h = dir.x < 0.0
+			velocity = _mover_com_nav(alvo_atual.global_position, velocidade_caca)
+			if sprite != null and absf(velocity.x) > 1.0:
+				sprite.flip_h = velocity.x < 0.0
 			move_and_slide()
 		else:
 			velocity = Vector2.ZERO

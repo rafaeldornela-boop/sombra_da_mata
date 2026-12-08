@@ -28,6 +28,10 @@ enum State { PATROL, INVESTIGATE, COMBAT, REPELLING }
 @export var light_color: Color = Color(1.0, 0.72, 0.35, 1.0)
 @export var light_energy: float = 0.85
 @export var light_scale: float = 1.6
+@export var tempo_perda_contato: float = 2.4
+@export var tempo_investigacao: float = 4.0
+@export var intervalo_percepcao: float = 0.18
+@export var intervalo_decisao_ia: float = 0.20
 
 var hp: float = 90.0
 var moral: float = 100.0
@@ -35,6 +39,18 @@ var recarga_restante: float = 0.0
 var state: State = State.PATROL
 var patrol_index: int = 0
 var current_target: Node2D = null
+var ultima_posicao_conhecida: Vector2 = Vector2.ZERO
+var tempo_sem_visao: float = 0.0
+var timer_investigacao: float = 0.0
+var _em_recarga_cobertura: bool = false
+var _destino_cobertura_atual: Vector2 = Vector2.ZERO
+var _tem_visao_alvo_atual: bool = false
+var _acum_percepcao: float = 0.0
+var _acum_decisao_ia: float = 0.0
+var _contagem_ticks_percepcao: int = 0
+var _contagem_ticks_ia: int = 0
+var _ultima_decisao_ia: Dictionary = {}
+var _ultimo_eu_dict_ia: Dictionary = {}
 var facing_angle: float = 0.0
 var attack_timer: float = 0.4
 var attack_anim_timer: float = 0.0
@@ -175,6 +191,8 @@ func _ready() -> void:
 		ouvido.area_entered.connect(_on_noise_heard)
 	if patrol_points.size() > 0 and nav_agent != null:
 		nav_agent.target_position = patrol_points[0]
+	_acum_percepcao = randf_range(0.0, intervalo_percepcao)
+	_acum_decisao_ia = randf_range(0.0, intervalo_decisao_ia)
 
 
 func _apply_sheet(tag: String, tex: Texture2D, cols: int, rows: int) -> void:
@@ -331,8 +349,20 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	if state != State.REPELLING:
-		_scan_for_targets_ia()
+	_acum_percepcao += delta
+	if _acum_percepcao >= intervalo_percepcao:
+		_acum_percepcao -= intervalo_percepcao
+		_contagem_ticks_percepcao += 1
+		_tem_visao_alvo_atual = is_instance_valid(current_target) and _can_see(current_target)
+		if _tem_visao_alvo_atual:
+			ultima_posicao_conhecida = current_target.global_position
+
+	_acum_decisao_ia += delta
+	if _acum_decisao_ia >= intervalo_decisao_ia:
+		_acum_decisao_ia -= intervalo_decisao_ia
+		_contagem_ticks_ia += 1
+		if state != State.REPELLING:
+			_scan_for_targets_ia()
 
 	match state:
 		State.PATROL:
@@ -342,27 +372,45 @@ func _physics_process(delta: float) -> void:
 				nav_agent.target_position = patrol_points[patrol_index]
 
 		State.INVESTIGATE:
-			_move_along_nav(move_speed * 1.15)
-			if nav_agent != null and nav_agent.is_navigation_finished():
+			var chegou_inv: bool = (nav_agent == null or nav_agent.is_navigation_finished() or (ultima_posicao_conhecida != Vector2.ZERO and global_position.distance_to(ultima_posicao_conhecida) <= 28.0))
+			if not chegou_inv:
+				_move_along_nav(move_speed * 1.15)
+			else:
+				velocity = Vector2.ZERO
 				investigate_wait += delta
+				timer_investigacao = maxf(0.0, timer_investigacao - delta)
 				facing_angle += delta * 1.8
 				_update_dir_from_vec(Vector2.RIGHT.rotated(facing_angle))
-				if investigate_wait > 2.8:
+				if timer_investigacao <= 0.0:
 					investigate_wait = 0.0
 					state = State.PATROL
-					if patrol_points.size() > 0:
+					if patrol_points.size() > 0 and nav_agent != null:
 						nav_agent.target_position = patrol_points[patrol_index]
 
 		State.COMBAT:
 			if not is_instance_valid(current_target):
 				current_target = null
-				state = State.PATROL
-			else:
-				var to_target: Vector2 = current_target.global_position - global_position
+				_tem_visao_alvo_atual = false
+				_em_recarga_cobertura = false
+				_destino_cobertura_atual = Vector2.ZERO
+				if ultima_posicao_conhecida != Vector2.ZERO:
+					state = State.INVESTIGATE
+					timer_investigacao = tempo_investigacao
+					investigate_wait = 0.0
+					if nav_agent != null:
+						nav_agent.target_position = ultima_posicao_conhecida
+				else:
+					state = State.PATROL
+			elif _tem_visao_alvo_atual:
+				tempo_sem_visao = 0.0
+				if ultima_posicao_conhecida == Vector2.ZERO:
+					ultima_posicao_conhecida = current_target.global_position
+				var to_target: Vector2 = ultima_posicao_conhecida - global_position
 				var dist: float = to_target.length()
 				facing_angle = lerp_angle(facing_angle, to_target.angle(), 0.16)
-				if tipo_id == "arcabuzeiro" and attack_timer > 0.35:
-					var cov_pt: Vector2 = _encontrar_cobertura_recarga(current_target.global_position)
+				if tipo_id == "arcabuzeiro" and (_em_recarga_cobertura or recarga_restante > 0.1):
+					var cov_pt: Vector2 = _destino_cobertura_atual if _destino_cobertura_atual != Vector2.ZERO else _encontrar_cobertura_recarga(ultima_posicao_conhecida)
+					_destino_cobertura_atual = cov_pt
 					if cov_pt != Vector2.ZERO and global_position.distance_to(cov_pt) > 18.0:
 						if nav_agent != null:
 							nav_agent.target_position = cov_pt
@@ -370,15 +418,34 @@ func _physics_process(delta: float) -> void:
 					else:
 						velocity = Vector2.ZERO
 						_update_dir_from_vec(to_target)
-				elif dist <= attack_range and _has_los(current_target.global_position):
-					velocity = Vector2.ZERO
-					_update_dir_from_vec(to_target)
-					if attack_timer <= 0.0:
-						_perform_attack()
 				else:
+					_em_recarga_cobertura = false
+					_destino_cobertura_atual = Vector2.ZERO
+					if dist <= attack_range and _has_los(ultima_posicao_conhecida):
+						velocity = Vector2.ZERO
+						_update_dir_from_vec(to_target)
+						if attack_timer <= 0.0:
+							_perform_attack()
+					else:
+						if nav_agent != null:
+							nav_agent.target_position = ultima_posicao_conhecida
+						_move_along_nav(move_speed * 1.25)
+			else:
+				tempo_sem_visao += delta
+				if ultima_posicao_conhecida != Vector2.ZERO:
 					if nav_agent != null:
-						nav_agent.target_position = current_target.global_position
-					_move_along_nav(move_speed * 1.25)
+						nav_agent.target_position = ultima_posicao_conhecida
+					_move_along_nav(move_speed * 1.15)
+				if tempo_sem_visao >= tempo_perda_contato:
+					current_target = null
+					tempo_sem_visao = 0.0
+					_em_recarga_cobertura = false
+					_destino_cobertura_atual = Vector2.ZERO
+					state = State.INVESTIGATE
+					timer_investigacao = tempo_investigacao
+					investigate_wait = 0.0
+					if nav_agent != null and ultima_posicao_conhecida != Vector2.ZERO:
+						nav_agent.target_position = ultima_posicao_conhecida
 
 		State.REPELLING:
 			_move_along_nav(move_speed * 1.55)
@@ -493,6 +560,7 @@ func _perform_attack() -> void:
 
 	if bool(res.get("falha_polvora", false)):
 		attack_timer = attack_cooldown * 0.85
+		recarga_restante = attack_timer
 		AudioManager.tocar_sfx("falha_polvora", global_position)
 		VoiceManager.falar_combate("soldado_portugues", "falha_polvora", 2)
 		if is_inside_tree() and get_tree().current_scene != null:
@@ -500,6 +568,7 @@ func _perform_attack() -> void:
 		return
 
 	attack_timer = attack_cooldown
+	recarga_restante = attack_timer
 	attack_anim_total = 0.68
 	attack_anim_timer = attack_anim_total
 	shot_flash_target = current_target.global_position
@@ -546,6 +615,8 @@ func _on_noise_heard(area: Area2D) -> void:
 		var origin: String = String(area.call("get_faction"))
 		if origin == "isca" or origin in hostile_factions:
 			state = State.INVESTIGATE
+			ultima_posicao_conhecida = area.global_position
+			timer_investigacao = tempo_investigacao
 			investigate_wait = 0.0
 			if nav_agent != null:
 				nav_agent.target_position = area.global_position
@@ -589,18 +660,39 @@ func _scan_for_targets_ia() -> void:
 		"tipo_id": tipo_id,
 		"faccao": faction,
 		"moral": moral,
-		"recarga_restante": attack_timer,
+		"recarga_restante": recarga_restante,
 	}
+	_ultimo_eu_dict_ia = eu_dict
 	var dec: Dictionary = IATaticaInimigo.decidir_acao(eu_dict, alvos_dicts, aliados_dicts, {})
+	_ultima_decisao_ia = dec
 	var acao: String = String(dec.get("acao", ""))
 	if acao == "recuar_panico":
 		repel_from(global_position + Vector2.RIGHT)
 		return
 	var aid: String = String(dec.get("alvo_id", ""))
+	if acao == "recarregar_em_cobertura" or acao == "buscar_cobertura":
+		_em_recarga_cobertura = true
+		var pos_ameaca: Vector2 = ultima_posicao_conhecida
+		if aid != "" and mapa_nodos.has(aid):
+			var chosen_cov: Node2D = mapa_nodos[aid] as Node2D
+			current_target = chosen_cov
+			ultima_posicao_conhecida = chosen_cov.global_position
+			pos_ameaca = ultima_posicao_conhecida
+			tempo_sem_visao = 0.0
+			_tem_visao_alvo_atual = true
+			state = State.COMBAT
+		var cov_dest: Vector2 = _encontrar_cobertura_recarga(pos_ameaca)
+		_destino_cobertura_atual = cov_dest
+		if cov_dest != Vector2.ZERO and nav_agent != null:
+			nav_agent.target_position = cov_dest
+		return
 	if aid != "" and mapa_nodos.has(aid):
 		var chosen: Node2D = mapa_nodos[aid] as Node2D
 		var was_combat: bool = (state == State.COMBAT and current_target == chosen)
 		current_target = chosen
+		ultima_posicao_conhecida = chosen.global_position
+		tempo_sem_visao = 0.0
+		_tem_visao_alvo_atual = true
 		state = State.COMBAT
 		if not was_combat:
 			if chosen.is_in_group("esquadrao"):

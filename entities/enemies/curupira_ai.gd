@@ -18,10 +18,14 @@ enum Estado { ESPREITAR, FLANQUEAR, PLANTAR_ARMADILHA, RECUAR }
 @export var intervalo_pegada_falsa: float = 1.6
 @export var intervalo_armadilha: float = 7.5
 @export var faccoes_hostis: Array[String] = ["esquadrao", "portugueses"]
+@export var intervalo_percepcao: float = 0.18
 
 var vida: float = 120.0
 var estado: Estado = Estado.ESPREITAR
 var alvo_atual: Node2D = null
+var nav_agent: NavigationAgent2D = null
+var _acum_percepcao: float = 0.0
+var _contagem_ticks_percepcao: int = 0
 var revelado_pelo_paje: bool = false
 var tempo_revelado: float = 0.0
 var rooted_timer: float = 0.0
@@ -41,6 +45,44 @@ func _ready() -> void:
 	add_to_group("folclore")
 	collision_layer = 8
 	collision_mask = 1
+	_garantir_nav_agent()
+	_acum_percepcao = randf_range(0.0, maxf(0.01, intervalo_percepcao))
+
+
+func _garantir_nav_agent() -> void:
+	nav_agent = get_node_or_null("NavigationAgent2D") as NavigationAgent2D
+	if nav_agent == null:
+		nav_agent = NavigationAgent2D.new()
+		nav_agent.name = "NavigationAgent2D"
+		nav_agent.path_desired_distance = 12.0
+		nav_agent.target_desired_distance = 14.0
+		nav_agent.avoidance_enabled = false
+		add_child(nav_agent)
+
+
+func _projetar_ponto_nav(ponto: Vector2) -> Vector2:
+	if nav_agent == null or not is_inside_tree():
+		return ponto
+	var map_rid: RID = nav_agent.get_navigation_map()
+	if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0:
+		return NavigationServer2D.map_get_closest_point(map_rid, ponto)
+	return ponto
+
+
+func _mover_com_nav(destino: Vector2, velocidade_mov: float) -> Vector2:
+	if nav_agent == null:
+		_garantir_nav_agent()
+	var destino_nav: Vector2 = _projetar_ponto_nav(destino)
+	var dir: Vector2 = global_position.direction_to(destino_nav)
+	if nav_agent != null:
+		nav_agent.target_position = destino_nav
+		if is_inside_tree():
+			var map_rid: RID = nav_agent.get_navigation_map()
+			if map_rid.is_valid() and NavigationServer2D.map_get_iteration_id(map_rid) > 0 and not nav_agent.is_navigation_finished():
+				var next_pos: Vector2 = nav_agent.get_next_path_position()
+				if global_position.distance_to(next_pos) > 2.0:
+					dir = global_position.direction_to(next_pos)
+	return dir * velocidade_mov
 
 
 func _physics_process(delta: float) -> void:
@@ -57,7 +99,13 @@ func _physics_process(delta: float) -> void:
 	if timer_armadilha > 0.0:
 		timer_armadilha -= delta
 
-	_buscar_alvo()
+	_acum_percepcao += delta
+	if _acum_percepcao >= intervalo_percepcao:
+		_acum_percepcao = fmod(_acum_percepcao, maxf(0.01, intervalo_percepcao))
+		_contagem_ticks_percepcao += 1
+		_buscar_alvo()
+	elif alvo_atual != null and not is_instance_valid(alvo_atual):
+		alvo_atual = null
 
 	if velocity.length() > 25.0 and not revelado_pelo_paje:
 		timer_pegada -= delta
@@ -91,8 +139,9 @@ func _physics_process(delta: float) -> void:
 							timer_recuo = 1.4
 					else:
 						var dir: Vector2 = global_position.direction_to(alvo_atual.global_position)
-						var lateral: Vector2 = Vector2(-dir.y, dir.x) * 0.45
-						velocity = (dir + lateral).normalized() * velocidade_base
+						var lateral: Vector2 = Vector2(-dir.y, dir.x)
+						var destino_flanco: Vector2 = alvo_atual.global_position + lateral * minf(dist * 0.45, 96.0)
+						velocity = _mover_com_nav(destino_flanco, velocidade_base)
 
 			Estado.PLANTAR_ARMADILHA:
 				velocity = Vector2.ZERO
@@ -105,7 +154,8 @@ func _physics_process(delta: float) -> void:
 				timer_recuo -= delta
 				if is_instance_valid(alvo_atual):
 					var fuga: Vector2 = alvo_atual.global_position.direction_to(global_position)
-					velocity = fuga * (velocidade_base * 1.2)
+					var destino_recuo: Vector2 = global_position + fuga * 160.0
+					velocity = _mover_com_nav(destino_recuo, velocidade_base * 1.2)
 				if timer_recuo <= 0.0:
 					estado = Estado.FLANQUEAR if is_instance_valid(alvo_atual) else Estado.ESPREITAR
 
