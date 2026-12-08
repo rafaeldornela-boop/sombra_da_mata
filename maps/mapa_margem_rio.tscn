@@ -1,0 +1,199 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/mapa_bioma_base.gd" id="1_base"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Obs"]
+size = Vector2(72, 56)
+
+[sub_resource type="CircleShape2D" id="Shape_Mata"]
+radius = 86.0
+
+[sub_resource type="CircleShape2D" id="Shape_Obj"]
+radius = 52.0
+
+[node name="MapaMargemRio" type="Node2D"]
+script = ExtResource("1_base")
+mapa_id = "mapa_margem_rio"
+titulo_mapa = "Margem do Rio — Acampamento Bandeirante"
+bioma_id = "margem_rio"
+tileset_path = "res://assets/tilesets/tileset_margem_rio.tres"
+cor_noite = Color(0.62, 0.70, 0.78, 1)
+cor_chao_fallback = Color(0.14, 0.22, 0.19, 1)
+musica_chave = "combate"
+ambiente_chave = "chuva"
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="Chao" type="TileMapLayer" parent="NavigationRegion2D"]
+z_index = -10
+
+[node name="Obstaculos" type="Node2D" parent="."]
+
+[node name="Obs1" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(920, 760)
+metadata/prop_png = "barricada_madeira.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Barricada"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs1"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs2" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1240, 680)
+metadata/prop_png = "tenda_colonial.png"
+metadata/prop_scale = 0.65
+metadata/rotulo = "Tenda Bandeirante"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs2"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs3" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1540, 520)
+metadata/prop_png = "canhao_bronze.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Canhão de Bronze"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs3"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs4" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1760, 820)
+metadata/prop_png = "barricada_madeira.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Barricada Leste"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs4"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs5" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(980, 1120)
+metadata/prop_png = "samauma_grande.png"
+metadata/prop_scale = 0.75
+metadata/rotulo = "Samaúma"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs5"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs6" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(2120, 1060)
+metadata/prop_png = "bote_portugues.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Bote Colonial"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs6"]
+shape = SubResource("Shape_Obs")
+
+[node name="ZonasMataDensa" type="Node2D" parent="."]
+
+[node name="Mata1" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(470, 980)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata1"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata2" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(620, 620)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata2"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata3" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1180, 440)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata3"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata4" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1460, 960)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata4"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata5" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1940, 540)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata5"]
+shape = SubResource("Shape_Mata")
+
+[node name="Objetivos" type="Node2D" parent="."]
+
+[node name="Obj1" type="Area2D" parent="Objetivos"]
+position = Vector2(1360, 740)
+metadata/objetivo_id = "sabotar_polvora_oeste"
+metadata/prop_png = "barril_polvora.png"
+metadata/rotulo = "Barris de Pólvora (Oeste)"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj1"]
+shape = SubResource("Shape_Obj")
+
+[node name="Obj2" type="Area2D" parent="Objetivos"]
+position = Vector2(1980, 740)
+metadata/objetivo_id = "sabotar_polvora_leste"
+metadata/prop_png = "barril_polvora.png"
+metadata/rotulo = "Barris de Pólvora (Leste)"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj2"]
+shape = SubResource("Shape_Obj")
+
+[node name="Obj3" type="Area2D" parent="Objetivos"]
+position = Vector2(1680, 360)
+metadata/objetivo_id = "libertar_gaiola"
+metadata/prop_png = "gaiola_prisioneiros.png"
+metadata/rotulo = "Gaiola de Cativos"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj3"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontosTocaia" type="Node2D" parent="."]
+
+[node name="Tocaia1" type="Area2D" parent="PontosTocaia"]
+position = Vector2(760, 320)
+
+[node name="Col" type="CollisionShape2D" parent="PontosTocaia/Tocaia1"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontoExtracao" type="Area2D" parent="."]
+position = Vector2(200, 1360)
+
+[node name="Col" type="CollisionShape2D" parent="PontoExtracao"]
+shape = SubResource("Shape_Mata")
+
+[node name="SpawnsInimigos" type="Node2D" parent="."]
+
+[node name="SpawnInimigo1" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1040, 780)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = 220
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo2" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1580, 640)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = 0
+metadata/patrulha_dy = 220
+
+[node name="SpawnInimigo3" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1720, 460)
+metadata/tipo_inimigo = "couraceiro"
+metadata/patrulha_dx = 180
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo4" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(2040, 820)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = -180
+metadata/patrulha_dy = 80
+
+[node name="SpawnEsquadrao" type="Marker2D" parent="."]
+position = Vector2(240, 1160)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.62, 0.70, 0.78, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.85, 0.85)

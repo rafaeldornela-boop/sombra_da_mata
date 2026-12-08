@@ -1,0 +1,585 @@
+{
+  "meta": {
+    "game": "Sombra da Mata",
+    "version": "2.0",
+    "map_texture": "res://assets/sprites/ui/mapa_regional_21x9.png",
+    "map_size": [
+      1584,
+      672
+    ],
+    "clocks": {
+      "avanco_colonial": {
+        "max": 10,
+        "start": 2,
+        "fail_event": "cerco_total_da_aldeia"
+      },
+      "furia_da_mata": {
+        "max": 10,
+        "start": 1,
+        "fail_event": "despertar_ancestral_hostil"
+      }
+    }
+  },
+  "climas": {
+    "chuva": {
+      "nome": "Tempestade Tropical",
+      "icone": "res://assets/sprites/ui/pinos/pino_clima_chuva.png",
+      "efeito": "Abafa passos (-30% raio de som) e reduz alcance de visao dos Arcabuzeiros; polvora umida aumenta recarga colonial."
+    },
+    "seca": {
+      "nome": "Estacao Seca",
+      "icone": "res://assets/sprites/ui/pinos/pino_clima_seca.png",
+      "efeito": "Folhas secas ampliam som (+20% raio de ruido), mas flechas de fogo e o Boitata causam queimadura prolongada."
+    }
+  },
+  "biomas_taticos": [
+    {
+      "id": "mata_densa",
+      "nome": "Mata Atlantica Densa",
+      "cena_padrao": "res://maps/mapa_tatico_01.tscn"
+    },
+    {
+      "id": "margem_rio",
+      "nome": "Margem e Foz do Rio",
+      "cena_padrao": "res://maps/mapa_margem_rio.tscn"
+    },
+    {
+      "id": "ruinas_serra",
+      "nome": "Planalto das Ruinas e Serra",
+      "cena_padrao": "res://maps/mapa_ruinas_serra.tscn"
+    },
+    {
+      "id": "pantano_seco",
+      "nome": "Pantano de Arvores Mortas",
+      "cena_padrao": "res://maps/mapa_pantano_seco.tscn"
+    },
+    {
+      "id": "charco_fogo",
+      "nome": "Charco em Chamas",
+      "cena_padrao": "res://maps/mapa_charco_fogo.tscn"
+    },
+    {
+      "id": "forte_colonial",
+      "nome": "Forte Colonial e Cais",
+      "cena_padrao": "res://maps/mapa_forte_colonial.tscn"
+    }
+  ],
+  "missoes_principais": [
+    {
+      "id": "m01_sabotagem_polvora",
+      "ato": 1,
+      "pin_id": "acampamento_oeste",
+      "titulo": "Chama na Margem Oeste",
+      "categoria": "Sabotagem",
+      "bioma": "margem_rio",
+      "ameaca": "Baixo",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Infiltrar o posto avancado bandeirante, sabotar os barris de polvora e extrair pela canoa.",
+      "pre_requisitos": [],
+      "recompensas": {
+        "ervas": 4,
+        "harmonia": 10,
+        "recrutas": 0,
+        "desbloqueia": [
+          "oficina_flecha_brasa"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -1,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_margem_rio.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m02_alianca_cachoeiras",
+      "ato": 1,
+      "pin_id": "tribo_cachoeiras",
+      "titulo": "Pacto das Aguas Altas",
+      "categoria": "Diplomacia / Defesa",
+      "bioma": "mata_densa",
+      "ameaca": "Baixo",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Interceptar batedores coloniais antes que descubram a trilha da Tribo das Cachoeiras.",
+      "pre_requisitos": [
+        "m01_sabotagem_polvora"
+      ],
+      "recompensas": {
+        "ervas": 3,
+        "harmonia": 15,
+        "recrutas": 1,
+        "bonus_tribo": "Recrutas Arqueiros e +15% resistencia a venenos"
+      },
+      "impacto_relogios": {
+        "avanco_colonial": 0,
+        "furia_da_mata": -1
+      },
+      "cena_tatica": "res://maps/mapa_tatico_01.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m03_ervas_ruinas",
+      "ato": 1,
+      "pin_id": "ruinas_ancestrais",
+      "titulo": "Ecos de Pedra e Musgo",
+      "categoria": "Pesquisa Ancestral & Coleta",
+      "bioma": "ruinas_serra",
+      "ameaca": "Medio",
+      "faccoes": [
+        "folclore"
+      ],
+      "objetivo": "Coletar 3 mudas raras e estudar inscricoes antigas sob vigilancia do Curupira.",
+      "pre_requisitos": [
+        "m01_sabotagem_polvora"
+      ],
+      "recompensas": {
+        "ervas": 6,
+        "harmonia": 15,
+        "desbloqueia": [
+          "pesquisa_fraqueza_curupira",
+          "dardo_curare"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": 0,
+        "furia_da_mata": -1
+      },
+      "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m04_rastros_curupira",
+      "ato": 1,
+      "pin_id": "bosque_curupira",
+      "titulo": "Pes Invertidos na Neblina",
+      "categoria": "Encontro Folclorico",
+      "bioma": "mata_densa",
+      "ameaca": "Medio",
+      "faccoes": [
+        "folclore",
+        "portugueses"
+      ],
+      "objetivo": "Sobreviver a emboscada do Curupira e atrai-lo contra uma patrulha de Arcabuzeiros.",
+      "pre_requisitos": [
+        "m02_alianca_cachoeiras"
+      ],
+      "recompensas": {
+        "ervas": 4,
+        "harmonia": 20,
+        "desbloqueia": [
+          "espirito_harpia_nv2"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -1,
+        "furia_da_mata": -1
+      },
+      "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m05_ponte_ilha",
+      "ato": 1,
+      "pin_id": "tribo_ilha",
+      "titulo": "Navegadores da Ilha Fluvial",
+      "categoria": "Resgate / Alianca",
+      "bioma": "margem_rio",
+      "ameaca": "Medio",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Libertar 2 pescadores capturados na margem e firmar alianca com a Tribo da Ilha.",
+      "pre_requisitos": [
+        "m01_sabotagem_polvora"
+      ],
+      "recompensas": {
+        "ervas": 3,
+        "harmonia": 15,
+        "recrutas": 1,
+        "bonus_tribo": "Extracao por canoa em 1 turno reduzido"
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -1,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_margem_rio.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m06_fogo_cruzado_boitata",
+      "ato": 2,
+      "pin_id": "boitata",
+      "titulo": "Fogo Cruzado no Charco",
+      "categoria": "Ameaca Folclorica",
+      "bioma": "charco_fogo",
+      "ameaca": "Alto",
+      "faccoes": [
+        "portugueses",
+        "folclore"
+      ],
+      "objetivo": "Usar Isca Sonora para jogar a coluna de Couraceiros no caminho do Boitata e recuperar provisoes.",
+      "pre_requisitos": [
+        "m03_ervas_ruinas",
+        "m05_ponte_ilha"
+      ],
+      "recompensas": {
+        "ervas": 5,
+        "harmonia": 20,
+        "desbloqueia": [
+          "flecha_fogo_avancada"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -2,
+        "furia_da_mata": 1
+      },
+      "cena_tatica": "res://maps/mapa_charco_fogo.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m07_emboscada_foz",
+      "ato": 2,
+      "pin_id": "emboscada_foz",
+      "titulo": "Tributo na Foz do Rio",
+      "categoria": "Emboscada Fluvial",
+      "bioma": "margem_rio",
+      "ameaca": "Medio",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Afundar 2 botes coloniais carregados de municao e polvora antes que cheguem ao acampamento.",
+      "pre_requisitos": [
+        "m05_ponte_ilha"
+      ],
+      "recompensas": {
+        "ervas": 3,
+        "harmonia": 10,
+        "desbloqueia": [
+          "armadilha_estacas_nv2"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -2,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_margem_rio.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m08_defesa_litoral_sul",
+      "ato": 2,
+      "pin_id": "tribo_sul",
+      "titulo": "Escudo do Litoral Sul",
+      "categoria": "Defesa de Tribo",
+      "bioma": "mata_densa",
+      "ameaca": "Alto",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Defender a Tribo do Litoral Sul contra uma Bandeira de Couraceiros e destruir o canhao de campanha.",
+      "pre_requisitos": [
+        "m07_emboscada_foz"
+      ],
+      "recompensas": {
+        "ervas": 5,
+        "harmonia": 25,
+        "recrutas": 2,
+        "bonus_tribo": "Recrutas Lanceiros veteranos"
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -1,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_tatico_01.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m09_pantano_corpo_seco",
+      "ato": 2,
+      "pin_id": "corpo_seco",
+      "titulo": "Raizes que Sangram",
+      "categoria": "Cacada & Botanica Rara",
+      "bioma": "pantano_seco",
+      "ameaca": "Alto",
+      "faccoes": [
+        "folclore"
+      ],
+      "objetivo": "Atravessar o pantano morto sem perder o ultimo da fila para o Corpo-Seco e purificar 2 altares com fogo.",
+      "pre_requisitos": [
+        "m06_fogo_cruzado_boitata"
+      ],
+      "recompensas": {
+        "ervas": 8,
+        "harmonia": 20,
+        "desbloqueia": [
+          "veneno_curare_superior"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": 0,
+        "furia_da_mata": -2
+      },
+      "cena_tatica": "res://maps/mapa_pantano_seco.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m10_bloqueio_bandeira_norte",
+      "ato": 2,
+      "pin_id": "bandeira_norte",
+      "titulo": "Corte na Trilha Norte",
+      "categoria": "Interceptacao",
+      "bioma": "mata_densa",
+      "ameaca": "Alto",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Eliminar o capitao bandeirante antes que ele mapeie a localizacao exata da Aldeia Principal.",
+      "pre_requisitos": [
+        "m07_emboscada_foz"
+      ],
+      "recompensas": {
+        "ervas": 4,
+        "harmonia": 15,
+        "desbloqueia": [
+          "espirito_jiboia_nv2"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -2,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_tatico_01.tscn",
+      "persistencia_incursoes": 1
+    },
+    {
+      "id": "m11_resgate_gaiolas",
+      "ato": 2,
+      "pin_id": "acampamento_oeste",
+      "titulo": "Cativeiro na Palicada",
+      "categoria": "Resgate de Prisioneiros",
+      "bioma": "margem_rio",
+      "ameaca": "Alto",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Retornar ao acampamento fortificado, arrombar 2 gaiolas de prisioneiros e escolta-los ate a canoa.",
+      "pre_requisitos": [
+        "m08_defesa_litoral_sul",
+        "m10_bloqueio_bandeira_norte"
+      ],
+      "recompensas": {
+        "ervas": 4,
+        "harmonia": 25,
+        "recrutas": 2
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -1,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_margem_rio.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m12_ritual_samauma",
+      "ato": 3,
+      "pin_id": "samauma",
+      "titulo": "O Canto da Samauma",
+      "categoria": "Ritual Espiritual",
+      "bioma": "mata_densa",
+      "ameaca": "Alto",
+      "faccoes": [
+        "portugueses",
+        "folclore"
+      ],
+      "objetivo": "Proteger o Paje durante 3 ciclos de ritual na Samauma gigante para apaziguar a Furia da Mata.",
+      "pre_requisitos": [
+        "m09_pantano_corpo_seco",
+        "m11_resgate_gaiolas"
+      ],
+      "recompensas": {
+        "ervas": 6,
+        "harmonia": 40,
+        "desbloqueia": [
+          "espirito_onca_nv3"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": 0,
+        "furia_da_mata": -3
+      },
+      "cena_tatica": "res://maps/mapa_ruinas_serra.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m13_covil_mapinguari",
+      "ato": 3,
+      "pin_id": "serra_mapinguari",
+      "titulo": "A Boca na Serra",
+      "categoria": "Chefe Folclorico",
+      "bioma": "ruinas_serra",
+      "ameaca": "Extremo",
+      "faccoes": [
+        "folclore"
+      ],
+      "objetivo": "Enfrentar o Mapinguari nas cavernas a oeste, explorar a janela da boca abdominal e encerrar o furor da serra.",
+      "pre_requisitos": [
+        "m12_ritual_samauma"
+      ],
+      "recompensas": {
+        "ervas": 8,
+        "harmonia": 35,
+        "desbloqueia": [
+          "bencao_ancestral_final"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": 0,
+        "furia_da_mata": -4
+      },
+      "cena_tatica": "res://maps/mapa_covil_mapinguari.tscn",
+      "persistencia_incursoes": 2
+    },
+    {
+      "id": "m14_assalto_forte",
+      "ato": 3,
+      "pin_id": "forte_colonial",
+      "titulo": "Queda da Torre de Pedra",
+      "categoria": "Assalto a Fortaleza",
+      "bioma": "forte_colonial",
+      "ameaca": "Extremo",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Infiltrar o Forte Colonial em multiplas incursoes, silenciar os canhoes de bronze e derrubar a torre de vigia.",
+      "pre_requisitos": [
+        "m12_ritual_samauma"
+      ],
+      "recompensas": {
+        "ervas": 6,
+        "harmonia": 30,
+        "desbloqueia": [
+          "rota_sabotagem_cais"
+        ]
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -4,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_forte_colonial.tscn",
+      "persistencia_incursoes": 3
+    },
+    {
+      "id": "m15_fogo_nas_caravelas",
+      "ato": 3,
+      "pin_id": "caravelas",
+      "titulo": "Velas em Chamas",
+      "categoria": "Climax da Campanha",
+      "bioma": "forte_colonial",
+      "ameaca": "Extremo",
+      "faccoes": [
+        "portugueses"
+      ],
+      "objetivo": "Sabotar o paiol do cais e incendiar a frota de caravelas portuguesas para quebrar a expedicao colonial.",
+      "pre_requisitos": [
+        "m13_covil_mapinguari",
+        "m14_assalto_forte"
+      ],
+      "recompensas": {
+        "vitoria_campanha": true
+      },
+      "impacto_relogios": {
+        "avanco_colonial": -10,
+        "furia_da_mata": 0
+      },
+      "cena_tatica": "res://maps/mapa_forte_colonial.tscn",
+      "persistencia_incursoes": 2
+    }
+  ],
+  "eventos_dinamicos": [
+    {
+      "id": "ev_bandeira_relampago",
+      "titulo": "Bandeira em Marcha",
+      "icone": "res://assets/sprites/ui/pinos/pino_bandeira_colonial.png",
+      "bioma": "mata_densa",
+      "prazo_dias": 3,
+      "sucesso": {
+        "avanco_colonial": -1,
+        "ervas": 2
+      },
+      "falha": {
+        "avanco_colonial": 1
+      }
+    },
+    {
+      "id": "ev_resgate_batedor",
+      "titulo": "Resgate de Batedor",
+      "icone": "res://assets/sprites/ui/pinos/pino_missao_resgate.png",
+      "bioma": "margem_rio",
+      "prazo_dias": 2,
+      "sucesso": {
+        "recrutas": 1,
+        "harmonia": 10
+      },
+      "falha": {
+        "harmonia": -10
+      }
+    },
+    {
+      "id": "ev_colheita_botanica",
+      "titulo": "Florada Rara na Mata",
+      "icone": "res://assets/sprites/ui/pinos/pino_coleta_ervas.png",
+      "bioma": "pantano_seco",
+      "prazo_dias": 4,
+      "sucesso": {
+        "ervas": 5
+      },
+      "falha": {}
+    },
+    {
+      "id": "ev_furia_noturna",
+      "titulo": "Surtos da Furia da Mata",
+      "icone": "res://assets/sprites/ui/pinos/pino_furia_mata.png",
+      "bioma": "charco_fogo",
+      "prazo_dias": 3,
+      "sucesso": {
+        "furia_da_mata": -1,
+        "harmonia": 15
+      },
+      "falha": {
+        "furia_da_mata": 2
+      }
+    },
+    {
+      "id": "ev_conselho_emergencia",
+      "titulo": "Conselho das Tribos",
+      "icone": "res://assets/sprites/ui/pinos/pino_conselho_tribal.png",
+      "bioma": "mata_densa",
+      "prazo_dias": 3,
+      "sucesso": {
+        "harmonia": 20,
+        "avanco_colonial": -1
+      },
+      "falha": {
+        "harmonia": -10
+      }
+    },
+    {
+      "id": "ev_reforco_caravela",
+      "titulo": "Desembarque no Cais",
+      "icone": "res://assets/sprites/ui/pinos/pino_caravela.png",
+      "bioma": "margem_rio",
+      "prazo_dias": 2,
+      "sucesso": {
+        "avanco_colonial": -1,
+        "ervas": 3
+      },
+      "falha": {
+        "avanco_colonial": 2
+      }
+    }
+  ]
+}

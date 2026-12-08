@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EspiritoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/espirito_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Tamandua-Bandeira"
+bonus_passivo = "Resistencia a golpes pesados e contra-ataque."
+habilidade_ativa = "Postura Firme"
+tempo_recarga = 9.0
+reducao_visibilidade = 0.0

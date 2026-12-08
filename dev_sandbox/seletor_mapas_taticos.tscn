@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/seletor_mapas_taticos.gd" id="1_sel"]
+
+[node name="SeletorMapasTaticos" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sel")
+
+[node name="MapaHolder" type="Node2D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 58.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Lbl" type="Label" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "SOMBRA DA MATA — Seletor dos 6 Mapas Táticos (ZIP 8):"
+vertical_alignment = 1
+
+[node name="OptMapas" type="OptionButton" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BottomBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -54.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="LblDesc" type="Label" parent="HUD/BottomBar"]
+layout_mode = 2
+text = "Selecione um mapa acima."
+vertical_alignment = 1
+autowrap_mode = 3

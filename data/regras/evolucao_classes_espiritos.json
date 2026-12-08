@@ -1,0 +1,324 @@
+{
+  "versao": "1.0",
+  "xp_por_nivel": {
+    "1": 0,
+    "2": 100,
+    "3": 260,
+    "4": 480,
+    "5": 780
+  },
+  "nivel_ritual_espirito": 2,
+  "classes": {
+    "lanceiro": {
+      "nome": "Lanceiro",
+      "papel": "Vanguarda e Intercepção",
+      "arma_melee": "lanca_pesada",
+      "arma_distancia": "azagaia_arremesso",
+      "atributos_base": {
+        "hp_max": 125,
+        "armadura": 18,
+        "velocidade": 165,
+        "dano_bonus": 2,
+        "precisao_bonus": 0.0,
+        "furtividade": 0.15
+      },
+      "crescimento_nivel": {
+        "hp_max": 18,
+        "armadura": 4,
+        "dano_bonus": 3
+      },
+      "habilidades_nivel": {
+        "1": {
+          "id": "muralha_lanca",
+          "nome": "Muralha de Lança",
+          "desc": "Empurra e interrompe investidas inimigas contra aliados próximos."
+        },
+        "2": {
+          "id": "arremesso_perfurante",
+          "nome": "Azagaia Perfurante",
+          "desc": "+25% perfuração de armadura ao arremessar azagaias."
+        },
+        "3": {
+          "id": "guarda_coesa",
+          "nome": "Guarda da Tribo",
+          "desc": "Aliados a até 140px recebem -15% de dano físico."
+        },
+        "4": {
+          "id": "contra_investida",
+          "nome": "Contra-Investida",
+          "desc": "Ao sofrer ataque corpo a corpo, revida automaticamente causando 60% do dano."
+        },
+        "5": {
+          "id": "furia_vanguarda",
+          "nome": "Lança Inquebrável",
+          "desc": "Imune a atordoamento e +20 de armadura por 8s."
+        }
+      }
+    },
+    "arqueiro": {
+      "nome": "Arqueiro / Zarabateiro",
+      "papel": "Dano Silencioso e Emboscada",
+      "arma_melee": "borduna_curta",
+      "arma_distancia": "arco_guerra",
+      "atributos_base": {
+        "hp_max": 90,
+        "armadura": 8,
+        "velocidade": 185,
+        "dano_bonus": 4,
+        "precisao_bonus": 0.08,
+        "furtividade": 0.35
+      },
+      "crescimento_nivel": {
+        "hp_max": 10,
+        "armadura": 2,
+        "dano_bonus": 4
+      },
+      "habilidades_nivel": {
+        "1": {
+          "id": "disparo_silencioso",
+          "nome": "Flecha Silenciosa",
+          "desc": "Disparos na Mata Densa não quebram ocultação se abaterem o alvo."
+        },
+        "2": {
+          "id": "olho_aguia",
+          "nome": "Mira Firme",
+          "desc": "+12% precisão e +60px de alcance em todos os disparos."
+        },
+        "3": {
+          "id": "flecha_dupla",
+          "nome": "Seta Rápida",
+          "desc": "Reduz o tempo de recarga do arco em 25%."
+        },
+        "4": {
+          "id": "tiro_ponto_fraco",
+          "nome": "Perfurar Brecha",
+          "desc": "Críticos de emboscada ignoram 50% da armadura inimiga."
+        },
+        "5": {
+          "id": "chuva_flechas",
+          "nome": "Chuva de Flechas",
+          "desc": "Dispara 3 flechas rápidas causando hemorragia em cone."
+        }
+      }
+    },
+    "curandeiro": {
+      "nome": "Curandeiro",
+      "papel": "Suporte Físico e Botânica",
+      "arma_melee": "borduna_curta",
+      "arma_distancia": "zarabatana_curta",
+      "atributos_base": {
+        "hp_max": 95,
+        "armadura": 10,
+        "velocidade": 175,
+        "dano_bonus": 0,
+        "precisao_bonus": 0.04,
+        "furtividade": 0.25
+      },
+      "crescimento_nivel": {
+        "hp_max": 12,
+        "armadura": 2,
+        "dano_bonus": 2
+      },
+      "habilidades_nivel": {
+        "1": {
+          "id": "cataplasma_campo",
+          "nome": "Cataplasma Rápido",
+          "desc": "Estanca hemorragia e restaura 35 HP de um aliado próximo."
+        },
+        "2": {
+          "id": "bolsa_ervas",
+          "nome": "Mochila Botânica",
+          "desc": "+2 slots na mochila de missão e 25% de chance de não gastar erva ao curar."
+        },
+        "3": {
+          "id": "dardo_sedativo",
+          "nome": "Dardo Entorpecente",
+          "desc": "Zarabatana reduz em 35% a velocidade e cadência de tiro do inimigo."
+        },
+        "4": {
+          "id": "antidoto_grupo",
+          "nome": "Fumaça Purificadora",
+          "desc": "Remove veneno e queimadura de todo o esquadrão."
+        },
+        "5": {
+          "id": "renascimento_folha",
+          "nome": "Sopro da Floresta",
+          "desc": "Reanima um guerreiro caído com 40% de HP uma vez por missão."
+        }
+      }
+    },
+    "paje": {
+      "nome": "Pajé",
+      "papel": "Suporte Espiritual e Antifoclore",
+      "arma_melee": "borduna_curta",
+      "arma_distancia": "rajada_espiritual",
+      "atributos_base": {
+        "hp_max": 90,
+        "armadura": 8,
+        "velocidade": 170,
+        "dano_bonus": 2,
+        "precisao_bonus": 0.05,
+        "furtividade": 0.25
+      },
+      "crescimento_nivel": {
+        "hp_max": 10,
+        "armadura": 2,
+        "dano_bonus": 3
+      },
+      "habilidades_nivel": {
+        "1": {
+          "id": "canto_calmaria",
+          "nome": "Canto de Calmaria",
+          "desc": "Reduz 28 pontos de Desequilíbrio Espiritual de todo o esquadrão."
+        },
+        "2": {
+          "id": "visao_ancestral",
+          "nome": "Visão dos Antigos",
+          "desc": "Revela Curupira, Corpo-Seco camuflado e armadilhas num raio de 360px."
+        },
+        "3": {
+          "id": "escudo_espiritual",
+          "nome": "Aura da Samaúma",
+          "desc": "Reduz em 35% todo ganho de estresse do grupo enquanto o Pajé estiver de pé."
+        },
+        "4": {
+          "id": "exorcismo_mata",
+          "nome": "Afastar Assombração",
+          "desc": "Causa dano espiritual alto e atordoa criaturas folclóricas por 3s."
+        },
+        "5": {
+          "id": "comunhao_total",
+          "nome": "Comunhão Ancestral",
+          "desc": "Zera o estresse do grupo e recarrega todas as habilidades de Espírito-Guia."
+        }
+      }
+    },
+    "batedor": {
+      "nome": "Batedor / Armadilheiro",
+      "papel": "Reconhecimento, Armadilhas e Controle",
+      "arma_melee": "lanca_pesada",
+      "arma_distancia": "boleadeira_funda",
+      "atributos_base": {
+        "hp_max": 100,
+        "armadura": 10,
+        "velocidade": 200,
+        "dano_bonus": 2,
+        "precisao_bonus": 0.05,
+        "furtividade": 0.45
+      },
+      "crescimento_nivel": {
+        "hp_max": 12,
+        "armadura": 2,
+        "dano_bonus": 3
+      },
+      "habilidades_nivel": {
+        "1": {
+          "id": "leitura_rastros",
+          "nome": "Leitura de Rastros",
+          "desc": "Detecta patrulhas inimigas fora da linha de visão e áreas mortas do Corpo-Seco."
+        },
+        "2": {
+          "id": "passo_silencioso",
+          "nome": "Passos na Folhagem",
+          "desc": "Reduz em 50% o ruído de corrida e movimento do subgrupo."
+        },
+        "3": {
+          "id": "mestre_armadilhas",
+          "nome": "Estacas Ocultas",
+          "desc": "Armadilhas causam +50% dano e paralisam Cães de Caça e Couraceiros."
+        },
+        "4": {
+          "id": "isca_precisa",
+          "nome": "Eco Enganoso",
+          "desc": "Isca Sonora tem +40% de raio e gera confusão entre facções."
+        },
+        "5": {
+          "id": "emboscada_fantasma",
+          "nome": "Sombra Viva",
+          "desc": "O subgrupo inteiro entra em ocultação instantânea por 6s."
+        }
+      }
+    }
+  },
+  "espiritos_guia": {
+    "onca_pintada": {
+      "nome": "Onça-Pintada",
+      "foco": "Furtividade, Mobilidade e Crítico de Emboscada",
+      "passiva_base": {
+        "furtividade": 0.2,
+        "velocidade": 20,
+        "critico_emboscada": 0.25
+      },
+      "marcos": {
+        "2": "Caçador Noturno: +20% velocidade em Mata Densa e furtividade superior.",
+        "4": "Salto Silencioso: primeiro ataque saindo de ocultação garante crítico + hemorragia.",
+        "5": "SUPREMA — Fúria da Onça: 10s invisível mesmo correndo com +50% dano crítico."
+      }
+    },
+    "jiboia": {
+      "nome": "Jiboia",
+      "foco": "Controle de Grupo e Quebra de Armadura",
+      "passiva_base": {
+        "hp_max": 20,
+        "perfuracao_bonus": 0.25
+      },
+      "marcos": {
+        "2": "Constrição: enreda alvo por 4s e reduz armadura de Couraceiros pela metade.",
+        "4": "Escamas Firmes: +25 HP máximo e imunidade a venenos.",
+        "5": "SUPREMA — Abraço da Sucuri: imobiliza até 3 inimigos em área e esmaga armaduras."
+      }
+    },
+    "harpia": {
+      "nome": "Harpia (Gavião-Real)",
+      "foco": "Visão Tática, Alcance e Alvo Marcado",
+      "passiva_base": {
+        "alcance_bonus": 70.0,
+        "precisao_bonus": 0.12
+      },
+      "marcos": {
+        "2": "Voo de Reconhecimento: dissipa névoa de guerra e revela inimigos por 8s.",
+        "4": "Olhos nas Copas: inimigos marcados sofrem +25% de dano de todo o esquadrão.",
+        "5": "SUPREMA — Mergulho da Harpia: marca todos os inimigos visíveis e garante +35% crítico."
+      }
+    },
+    "tamandua_bandeira": {
+      "nome": "Tamanduá-Bandeira",
+      "foco": "Tanque Puro e Contra-Ataque",
+      "passiva_base": {
+        "hp_max": 35,
+        "armadura": 12
+      },
+      "marcos": {
+        "2": "Postura Inabalável: bloqueia 40% do dano frontal corpo a corpo.",
+        "4": "Garras Pesadas: revida golpes pesados causando atordoamento.",
+        "5": "SUPREMA — Abraço de Ferro: provoca inimigos próximos e absorve 70% de dano por 8s."
+      }
+    },
+    "lobo_guara": {
+      "nome": "Lobo-Guará",
+      "foco": "Velocidade e Foco de Fogo em Alcateia",
+      "passiva_base": {
+        "velocidade": 25,
+        "dano_foco_bonus": 0.2
+      },
+      "marcos": {
+        "2": "Uivo de Caça: quando 2+ aliados atacam o mesmo alvo, ganham +20% dano.",
+        "4": "Passada Longa: todo o esquadrão ganha +15% velocidade fora de combate.",
+        "5": "SUPREMA — Corrida do Cerrado: recarga reduzida em 40% para todo o grupo por 10s."
+      }
+    },
+    "tatu_canastra": {
+      "nome": "Tatu-Canastra",
+      "foco": "Defesa Balística contra Armas de Fogo e Cobertura",
+      "passiva_base": {
+        "armadura": 15,
+        "reducao_projetil": 0.3
+      },
+      "marcos": {
+        "2": "Carapaça: reduz em 30% o dano de arcabuzes, pistolas e estilhaços de canhão.",
+        "4": "Trincheira Rápida: cria cobertura improvisada reduzindo estresse de tiros.",
+        "5": "SUPREMA — Bastião da Terra: protege o esquadrão contra projéteis e pânico por 10s."
+      }
+    }
+  }
+}

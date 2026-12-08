@@ -1,0 +1,123 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/preparacao_esquadrao.gd" id="1_prep"]
+
+[node name="PreparacaoEsquadrao" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prep")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.07, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="PanelContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LblMissaoTitulo" type="Label" parent="Margin/VBox/Header/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PREPARAÇÃO DE INCURSÃO"
+
+[node name="LblMissaoMeta" type="Label" parent="Margin/VBox/Header/VBox"]
+layout_mode = 2
+text = "Bioma: mata_densa | Clima: Chuva"
+
+[node name="Body" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="ColEsquadrao" type="PanelContainer" parent="Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.35
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Body/ColEsquadrao"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblContador" type="Label" parent="Margin/VBox/Body/ColEsquadrao/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Esquadrão Selecionado (0 / 4)"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox/Body/ColEsquadrao/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListaGuerreiros" type="VBoxContainer" parent="Margin/VBox/Body/ColEsquadrao/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ColEquip" type="PanelContainer" parent="Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Body/ColEquip"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblEquipTitulo" type="Label" parent="Margin/VBox/Body/ColEquip/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Mochila da Incursão (0 / 8 slots)"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox/Body/ColEquip/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListaConsumiveis" type="VBoxContainer" parent="Margin/VBox/Body/ColEquip/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Footer" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BtnVoltar" type="Button" parent="Margin/VBox/Footer"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "Voltar ao Mapa"
+
+[node name="LblAviso" type="Label" parent="Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnLancar" type="Button" parent="Margin/VBox/Footer"]
+custom_minimum_size = Vector2(230, 44)
+layout_mode = 2
+text = "Embarcar na Incursão"

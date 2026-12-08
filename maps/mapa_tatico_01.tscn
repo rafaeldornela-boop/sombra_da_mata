@@ -1,0 +1,457 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="Script" path="res://maps/mapa_tatico_01.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://entities/squad/esquadrao.tscn" id="2_squad"]
+[ext_resource type="PackedScene" path="res://entities/enemies/inimigo_base.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://ui/hud_tatico.tscn" id="4_hud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/arcabuzeiro_sheet.png" id="5_t_arc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/couraceiro_sheet.png" id="6_t_cour"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/boitata_sheet.png" id="7_t_boi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/arvore.png" id="8_p_arvore1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/mata_densa.png" id="9_p_mata1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/barris_polvora.png" id="10_p_barris"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/canoa_extracao.png" id="11_p_canoa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/fogueira_ritual.png" id="12_p_fogueira"]
+[ext_resource type="Texture2D" path="res://assets/sprites/light_radial.png" id="13_light"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/arvore_2.png" id="14_p_arvore2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/mata_densa_2.png" id="15_p_mata2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/mata_densa_3.png" id="16_p_mata3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/mata_densa_4.png" id="17_p_mata4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tocaia_abrigo.png" id="18_p_tocaia"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tenda_colonial.png" id="19_p_tenda"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tocha.png" id="20_p_tocha"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tronco_caido.png" id="21_p_tronco"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/rocha_1.png" id="22_p_rocha"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/cogumelos.png" id="23_p_cogu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/chao_floresta.png" id="24_chao"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/barricada_palicada.png" id="25_p_barricada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/bandeira_portuguesa.png" id="26_p_bandeira"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/canhao_bronze.png" id="27_p_canhao"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/gaiola_prisioneiros.png" id="28_p_gaiola"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/armadilha_estacas.png" id="29_p_estacas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/ervas_medicinais.png" id="30_p_ervas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/arcabuzeiro_walk_dir.png" id="31_arc_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/arcabuzeiro_attack_dir.png" id="32_arc_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/couraceiro_walk_dir.png" id="33_cour_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/couraceiro_attack_dir.png" id="34_cour_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/boitata_walk_dir.png" id="35_boi_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/boitata_attack_dir.png" id="36_boi_atk"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_arvore"]
+radius = 24.0
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_arvore"]
+polygon = PackedVector2Array(-18, -10, 0, -20, 18, -10, 18, 10, 0, 20, -18, 10)
+
+[node name="MapaTatico01" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="ChaoFloresta" type="TextureRect" parent="."]
+z_index = -10
+offset_right = 1600.0
+offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("24_chao")
+stretch_mode = 1
+
+[node name="ZonasMataDensa" type="Node2D" parent="."]
+
+[node name="Mata1" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(290, 740)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="ZonasMataDensa/Mata1"]
+polygon = PackedVector2Array(-90, -55, 90, -60, 105, 55, -80, 65)
+
+[node name="Sprite2D" type="Sprite2D" parent="ZonasMataDensa/Mata1"]
+scale = Vector2(0.75, 0.65)
+texture = ExtResource("9_p_mata1")
+
+[node name="Mata2" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(620, 560)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="ZonasMataDensa/Mata2"]
+polygon = PackedVector2Array(-105, -60, 95, -65, 110, 60, -90, 55)
+
+[node name="Sprite2D" type="Sprite2D" parent="ZonasMataDensa/Mata2"]
+scale = Vector2(0.75, 0.65)
+texture = ExtResource("15_p_mata2")
+
+[node name="Mata3" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(980, 410)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="ZonasMataDensa/Mata3"]
+polygon = PackedVector2Array(-95, -65, 105, -50, 90, 70, -100, 55)
+
+[node name="Sprite2D" type="Sprite2D" parent="ZonasMataDensa/Mata3"]
+scale = Vector2(0.75, 0.65)
+texture = ExtResource("16_p_mata3")
+
+[node name="Mata4" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1220, 480)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="ZonasMataDensa/Mata4"]
+polygon = PackedVector2Array(-90, -55, 100, -60, 85, 65, -85, 60)
+
+[node name="Sprite2D" type="Sprite2D" parent="ZonasMataDensa/Mata4"]
+scale = Vector2(0.75, 0.65)
+texture = ExtResource("17_p_mata4")
+
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="Obstaculos" type="Node2D" parent="NavigationRegion2D"]
+y_sort_enabled = true
+
+[node name="Arvore1" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(340, 620)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore1"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore1"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("8_p_arvore1")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore1"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore2" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(520, 400)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore2"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore2"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("14_p_arvore2")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore2"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore3" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(700, 710)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore3"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore3"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("8_p_arvore1")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore3"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore4" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(820, 300)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore4"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore4"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("14_p_arvore2")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore4"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore5" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(1040, 580)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore5"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore5"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("8_p_arvore1")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore5"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore6" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(1160, 330)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore6"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore6"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("14_p_arvore2")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore6"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore7" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(620, 240)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore7"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore7"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("8_p_arvore1")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore7"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+[node name="Arvore8" type="StaticBody2D" parent="NavigationRegion2D/Obstaculos"]
+position = Vector2(940, 760)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NavigationRegion2D/Obstaculos/Arvore8"]
+shape = SubResource("CircleShape2D_arvore")
+
+[node name="Sprite2D" type="Sprite2D" parent="NavigationRegion2D/Obstaculos/Arvore8"]
+position = Vector2(0, -58)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("14_p_arvore2")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="NavigationRegion2D/Obstaculos/Arvore8"]
+occluder = SubResource("OccluderPolygon2D_arvore")
+
+
+[node name="MundoYSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Decoracao" type="Node2D" parent="MundoYSort"]
+y_sort_enabled = true
+
+[node name="TroncoCaido" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(760, 620)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("21_p_tronco")
+
+[node name="Rocha1" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1070, 240)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("22_p_rocha")
+
+[node name="Cogumelos" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(560, 480)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("23_p_cogu")
+
+[node name="TendaColonial" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1290, 145)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("19_p_tenda")
+
+[node name="TochaAcampamento" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1260, 265)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("20_p_tocha")
+
+[node name="LuzTocha" type="PointLight2D" parent="MundoYSort/Decoracao/TochaAcampamento"]
+position = Vector2(0, -60)
+color = Color(1, 0.65, 0.25, 1)
+energy = 1.1
+texture = ExtResource("13_light")
+texture_scale = 3.5
+
+[node name="BarricadaColonial" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1150, 195)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("25_p_barricada")
+
+[node name="BandeiraColonial" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1385, 130)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("26_p_bandeira")
+
+[node name="CanhaoBronze" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1240, 360)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("27_p_canhao")
+
+[node name="GaiolaPrisioneiros" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(1465, 315)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("28_p_gaiola")
+
+[node name="ArmadilhaEstacas" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(685, 455)
+scale = Vector2(0.30, 0.30)
+texture = ExtResource("29_p_estacas")
+
+[node name="ErvasColetaveis" type="Sprite2D" parent="MundoYSort/Decoracao"]
+position = Vector2(540, 740)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("30_p_ervas")
+
+[node name="LuzErvas" type="PointLight2D" parent="MundoYSort/Decoracao/ErvasColetaveis"]
+color = Color(0.35, 1, 0.72, 1)
+energy = 0.85
+texture = ExtResource("13_light")
+texture_scale = 2.2
+
+[node name="ZonaExtracao" type="Node2D" parent="MundoYSort"]
+position = Vector2(140, 840)
+
+[node name="Sprite2D" type="Sprite2D" parent="MundoYSort/ZonaExtracao"]
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("11_p_canoa")
+
+[node name="LblExtracao" type="Label" parent="MundoYSort/ZonaExtracao"]
+offset_left = -56.0
+offset_top = -72.0
+offset_right = 76.0
+offset_bottom = -48.0
+text = "CANOA (EXTRACAO)"
+
+[node name="ZonaTocaia" type="Node2D" parent="MundoYSort"]
+position = Vector2(450, 520)
+
+[node name="Abrigo" type="Sprite2D" parent="MundoYSort/ZonaTocaia"]
+position = Vector2(-28, -32)
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("18_p_tocaia")
+
+[node name="Fogueira" type="Sprite2D" parent="MundoYSort/ZonaTocaia"]
+position = Vector2(28, 12)
+scale = Vector2(0.28, 0.28)
+texture = ExtResource("12_p_fogueira")
+
+[node name="PointLight2D" type="PointLight2D" parent="MundoYSort/ZonaTocaia"]
+color = Color(1, 0.65, 0.25, 1)
+energy = 1.0
+texture = ExtResource("13_light")
+texture_scale = 1.6
+
+[node name="LblTocaia" type="Label" parent="MundoYSort/ZonaTocaia"]
+offset_left = -64.0
+offset_top = -76.0
+offset_right = 88.0
+offset_bottom = -52.0
+text = "TOCAIA [E] (-1 Erva)"
+
+[node name="ZonaObjetivo" type="Node2D" parent="MundoYSort"]
+position = Vector2(1380, 220)
+
+[node name="Sprite2D" type="Sprite2D" parent="MundoYSort/ZonaObjetivo"]
+scale = Vector2(0.38, 0.38)
+texture = ExtResource("10_p_barris")
+
+[node name="LblObjetivo" type="Label" parent="MundoYSort/ZonaObjetivo"]
+offset_left = -64.0
+offset_top = -74.0
+offset_right = 78.0
+offset_bottom = -50.0
+text = "POLVORA (ALVO)"
+
+[node name="Esquadrao" parent="MundoYSort" instance=ExtResource("2_squad")]
+position = Vector2(180, 810)
+
+[node name="Inimigos" type="Node2D" parent="MundoYSort"]
+y_sort_enabled = true
+
+[node name="Arcabuzeiro1" parent="MundoYSort/Inimigos" instance=ExtResource("3_enemy")]
+position = Vector2(760, 520)
+enemy_name = "Arcabuzeiro Portugues"
+faction = "portugueses"
+hostile_factions = Array[String](["esquadrao", "folclore"])
+patrol_points = Array[Vector2]([Vector2(560, 620), Vector2(920, 440)])
+max_hp = 85.0
+vision_range = 270.0
+vision_angle_deg = 65.0
+move_speed = 74.0
+attack_range = 230.0
+attack_damage = 26.0
+attack_cooldown = 2.6
+attack_noise_radius = 420.0
+spritesheet_texture = ExtResource("5_t_arc")
+walk_dir_texture = ExtResource("31_arc_walk")
+walk_dir_cols = 8
+attack_dir_texture = ExtResource("32_arc_atk")
+attack_dir_cols = 6
+sprite_faces_right_by_default = true
+
+[node name="Couraceiro1" parent="MundoYSort/Inimigos" instance=ExtResource("3_enemy")]
+position = Vector2(1180, 280)
+enemy_name = "Couraceiro Blindado"
+faction = "portugueses"
+hostile_factions = Array[String](["esquadrao", "folclore"])
+patrol_points = Array[Vector2]([Vector2(1100, 320), Vector2(1340, 220)])
+max_hp = 150.0
+armor_arrow_reduction = 0.72
+vision_range = 220.0
+vision_angle_deg = 70.0
+move_speed = 62.0
+attack_range = 75.0
+attack_damage = 28.0
+attack_cooldown = 1.6
+attack_noise_radius = 120.0
+spritesheet_texture = ExtResource("6_t_cour")
+walk_dir_texture = ExtResource("33_cour_walk")
+walk_dir_cols = 6
+attack_dir_texture = ExtResource("34_cour_atk")
+attack_dir_cols = 6
+sprite_faces_right_by_default = true
+
+[node name="Boitata1" parent="MundoYSort/Inimigos" instance=ExtResource("3_enemy")]
+position = Vector2(920, 220)
+enemy_name = "Boitata"
+faction = "folclore"
+hostile_factions = Array[String](["esquadrao", "portugueses"])
+patrol_points = Array[Vector2]([Vector2(860, 180), Vector2(1120, 460), Vector2(740, 360)])
+max_hp = 180.0
+vision_range = 250.0
+vision_angle_deg = 360.0
+move_speed = 92.0
+attack_range = 140.0
+attack_damage = 24.0
+attack_cooldown = 1.35
+attack_noise_radius = 160.0
+spritesheet_texture = ExtResource("7_t_boi")
+walk_dir_texture = ExtResource("35_boi_walk")
+walk_dir_cols = 6
+attack_dir_texture = ExtResource("36_boi_atk")
+attack_dir_cols = 6
+sprite_faces_right_by_default = true
+light_color = Color(1, 0.45, 0.1, 1)
+light_energy = 1.55
+light_scale = 2.6
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.42, 0.48, 0.58, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(360, 740)
+
+[node name="HUDTatico" parent="." instance=ExtResource("4_hud")]

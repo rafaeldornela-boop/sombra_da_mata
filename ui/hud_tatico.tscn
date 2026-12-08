@@ -1,0 +1,199 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/hud_tatico.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/retrato_lanceiro.png" id="2_p_lan"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/retrato_arqueiro.png" id="3_p_arq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/retrato_curandeiro.png" id="4_p_cur"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/retrato_paje.png" id="5_p_paj"]
+
+[node name="HUDTatico" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="TopBar" type="PanelContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 46.0
+
+[node name="HBox" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LblStatus" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+text = "FURTIVO (Shift)"
+
+[node name="LblAlerta" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+text = "Alerta:"
+
+[node name="BarAlerta" type="ProgressBar" parent="TopBar/HBox"]
+custom_minimum_size = Vector2(105, 18)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false
+
+[node name="LblEstresse" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+text = "Desequilibrio:"
+
+[node name="BarEstresse" type="ProgressBar" parent="TopBar/HBox"]
+custom_minimum_size = Vector2(105, 18)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false
+
+[node name="LblErvas" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+text = "Ervas: 4"
+
+[node name="LblObjetivo" type="Label" parent="TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "OBJETIVO: Sabote os Barris de Polvora e volte a Canoa! ([E] na Tocaia descansa)"
+
+[node name="BottomPanel" type="PanelContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -124.0
+
+[node name="HBoxRoot" type="HBoxContainer" parent="BottomPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PortraitsBox" type="HBoxContainer" parent="BottomPanel/HBoxRoot"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CardLanceiro" type="PanelContainer" parent="BottomPanel/HBoxRoot/PortraitsBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro"]
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro/VBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture = ExtResource("2_p_lan")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro/VBox"]
+layout_mode = 2
+text = "Lanceiro"
+horizontal_alignment = 1
+
+[node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro/VBox"]
+custom_minimum_size = Vector2(68, 10)
+layout_mode = 2
+max_value = 130.0
+value = 130.0
+show_percentage = false
+
+[node name="CardArqueiro" type="PanelContainer" parent="BottomPanel/HBoxRoot/PortraitsBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro"]
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro/VBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture = ExtResource("3_p_arq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro/VBox"]
+layout_mode = 2
+text = "Arqueiro"
+horizontal_alignment = 1
+
+[node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro/VBox"]
+custom_minimum_size = Vector2(68, 10)
+layout_mode = 2
+max_value = 90.0
+value = 90.0
+show_percentage = false
+
+[node name="CardCurandeiro" type="PanelContainer" parent="BottomPanel/HBoxRoot/PortraitsBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro"]
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro/VBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture = ExtResource("4_p_cur")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro/VBox"]
+layout_mode = 2
+text = "Curandeiro"
+horizontal_alignment = 1
+
+[node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro/VBox"]
+custom_minimum_size = Vector2(68, 10)
+layout_mode = 2
+max_value = 95.0
+value = 95.0
+show_percentage = false
+
+[node name="CardPaje" type="PanelContainer" parent="BottomPanel/HBoxRoot/PortraitsBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje"]
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje/VBox"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+texture = ExtResource("5_p_paj")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje/VBox"]
+layout_mode = 2
+text = "Paje"
+horizontal_alignment = 1
+
+[node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje/VBox"]
+custom_minimum_size = Vector2(68, 10)
+layout_mode = 2
+max_value = 85.0
+value = 85.0
+show_percentage = false
+
+[node name="VBoxRight" type="VBoxContainer" parent="BottomPanel/HBoxRoot"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="LblLog" type="Label" parent="BottomPanel/HBoxRoot/VBoxRight"]
+layout_mode = 2
+text = "> Clique Direito: Mover | SHIFT: Furtivo/Corrida | ESPACO: Pausa Tatica | [E] Tocaia | WASD: Camera"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="BottomPanel/HBoxRoot/VBoxRight"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Btn1" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
+layout_mode = 2
+text = "[1] Isca Sonora (Harpia)"
+
+[node name="Btn2" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
+layout_mode = 2
+text = "[2] Constricao (Jiboia)"
+
+[node name="Btn3" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
+layout_mode = 2
+text = "[3] Curar Ervas (Curandeiro)"
+
+[node name="Btn4" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
+layout_mode = 2
+text = "[4] Canto Ritual (Paje)"

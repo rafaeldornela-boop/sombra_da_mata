@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ClasseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/classe_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Lanceiro"
+papel = "Vanguarda"
+vida_max = 130.0
+dano_base = 24.0
+alcance_ataque = 75.0
+cadencia_ataque = 0.95
+silencioso = true
+cor_identificacao = Color(0.82, 0.34, 0.22, 1)

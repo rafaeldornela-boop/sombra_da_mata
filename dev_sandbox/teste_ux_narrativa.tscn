@@ -1,0 +1,133 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/teste_ux_narrativa.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_pausa.tscn" id="2_pausa"]
+[ext_resource type="PackedScene" path="res://scenes/ui/caixa_dialogo.tscn" id="3_dlg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/modal_dilema_geoscape.tscn" id="4_dil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/overlay_tutorial_tatico.tscn" id="5_tut"]
+
+[node name="TesteUXNarrativa" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_test")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.07, 1)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -220.0
+offset_right = 380.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "SOMBRA DA MATA — Sandbox UX, Narrativa e Tutorial (ZIP 7)"
+horizontal_alignment = 1
+
+[node name="LblStatus" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+text = "Aperte ESC a qualquer momento ou use os botões abaixo para testar tudo."
+horizontal_alignment = 1
+
+[node name="RowBriefing" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OptMissao" type="OptionButton" parent="Panel/Margin/VBox/RowBriefing"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnBriefing" type="Button" parent="Panel/Margin/VBox/RowBriefing"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+text = "Ouvir Briefing da Missão"
+
+[node name="GridBtns" type="GridContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+
+[node name="BtnPausa" type="Button" parent="Panel/Margin/VBox/GridBtns"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Abrir Menu de Pausa (ESC)"
+
+[node name="BtnOpcoes" type="Button" parent="Panel/Margin/VBox/GridBtns"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Abrir Opções & Volumes"
+
+[node name="BtnDilema" type="Button" parent="Panel/Margin/VBox/GridBtns"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Sortear Dilema no Geoscape"
+
+[node name="BtnTutorial" type="Button" parent="Panel/Margin/VBox/GridBtns"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Iniciar Tutorial Missão 1"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="GridFinais" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnVitoria" type="Button" parent="Panel/Margin/VBox/GridFinais"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tela Vitória"
+
+[node name="BtnDerrotaCol" type="Button" parent="Panel/Margin/VBox/GridFinais"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Derrota Colonial"
+
+[node name="BtnDerrotaFur" type="Button" parent="Panel/Margin/VBox/GridFinais"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Derrota Fúria"
+
+[node name="MenuPausa" parent="." instance=ExtResource("2_pausa")]
+
+[node name="CaixaDialogo" parent="." instance=ExtResource("3_dlg")]
+
+[node name="ModalDilemaGeoscape" parent="." instance=ExtResource("4_dil")]
+
+[node name="OverlayTutorialTatico" parent="." instance=ExtResource("5_tut")]

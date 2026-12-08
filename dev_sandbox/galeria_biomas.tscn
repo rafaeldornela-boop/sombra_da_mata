@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/galeria_biomas.gd" id="1_gal"]
+[ext_resource type="TileSet" path="res://assets/tilesets/tileset_margem_rio.tres" id="2_ts"]
+
+[node name="GaleriaBiomas" type="Node2D"]
+script = ExtResource("1_gal")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+position = Vector2(264, 72)
+scale = Vector2(0.62, 0.62)
+tile_set = ExtResource("2_ts")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+
+[node name="LblInfo" type="Label" parent="HUD/TopBar"]
+layout_mode = 2
+text = "Galeria de Biomas Taticos"
+horizontal_alignment = 1
+vertical_alignment = 1

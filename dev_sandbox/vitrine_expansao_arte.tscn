@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/barra_tatica_expandida.tscn" id="1_bar"]
+[ext_resource type="PackedScene" path="res://entities/squad/batedor.tscn" id="2_bat"]
+[ext_resource type="PackedScene" path="res://entities/enemies/capitao_mato.tscn" id="3_cap"]
+[ext_resource type="PackedScene" path="res://entities/enemies/cao_caca.tscn" id="4_cao"]
+[ext_resource type="PackedScene" path="res://entities/enemies/jurupari.tscn" id="5_jur"]
+
+[node name="VitrineExpansaoArte" type="Node2D"]
+
+[node name="Bg" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.06, 0.09, 0.08, 1)
+
+[node name="Batedor" parent="." instance=ExtResource("2_bat")]
+position = Vector2(260, 290)
+
+[node name="CapitaoMato" parent="." instance=ExtResource("3_cap")]
+position = Vector2(520, 290)
+
+[node name="CaoCaca" parent="." instance=ExtResource("4_cao")]
+position = Vector2(760, 290)
+
+[node name="Jurupari" parent="." instance=ExtResource("5_jur")]
+position = Vector2(1010, 290)
+
+[node name="BarraTaticaExpandida" parent="." instance=ExtResource("1_bar")]

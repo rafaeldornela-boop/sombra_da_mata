@@ -1,0 +1,189 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/tela_opcoes.gd" id="1_opt"]
+
+[node name="TelaOpcoes" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_opt")
+
+[node name="Escurecer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.03, 0.78)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -240.0
+offset_right = 360.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "OPÇÕES E CONTROLES"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Áudio" type="VBoxContainer" parent="Panel/Margin/VBox/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GridAudio" type="GridContainer" parent="Panel/Margin/VBox/Tabs/Áudio"]
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="LblMaster" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+text = "Volume Geral (Master)"
+
+[node name="SldMaster" type="HSlider" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 90.0
+
+[node name="LblMasterVal" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "90%"
+horizontal_alignment = 2
+
+[node name="LblMusica" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+text = "Música (Flautas e Combate)"
+
+[node name="SldMusica" type="HSlider" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 75.0
+
+[node name="LblMusicaVal" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "75%"
+horizontal_alignment = 2
+
+[node name="LblAmbiente" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+text = "Ambiente (Mata e Chuva)"
+
+[node name="SldAmbiente" type="HSlider" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="LblAmbienteVal" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "80%"
+horizontal_alignment = 2
+
+[node name="LblSFX" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+text = "Efeitos Sonoros (Disparos/SFX)"
+
+[node name="SldSFX" type="HSlider" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 90.0
+
+[node name="LblSFXVal" type="Label" parent="Panel/Margin/VBox/Tabs/Áudio/GridAudio"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "90%"
+horizontal_alignment = 2
+
+[node name="BtnTestarSom" type="Button" parent="Panel/Margin/VBox/Tabs/Áudio"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Testar Efeito Sonoro (Tiro de Arcabuz)"
+
+[node name="Jogabilidade" type="VBoxContainer" parent="Panel/Margin/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ChkFullscreen" type="CheckButton" parent="Panel/Margin/VBox/Tabs/Jogabilidade"]
+layout_mode = 2
+text = "Tela Cheia (Fullscreen)"
+
+[node name="ChkScreenShake" type="CheckButton" parent="Panel/Margin/VBox/Tabs/Jogabilidade"]
+layout_mode = 2
+button_pressed = true
+text = "Tremor de Câmera em Disparos e Rugidos (CameraJuice)"
+
+[node name="ChkTutorial" type="CheckButton" parent="Panel/Margin/VBox/Tabs/Jogabilidade"]
+layout_mode = 2
+button_pressed = true
+text = "Exibir Dicas de Tutorial na Missão 1"
+
+[node name="RowPausa" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/Jogabilidade"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblPausa" type="Label" parent="Panel/Margin/VBox/Tabs/Jogabilidade/RowPausa"]
+layout_mode = 2
+text = "Modo da Pausa Tática (Espaço):"
+
+[node name="OptPausa" type="OptionButton" parent="Panel/Margin/VBox/Tabs/Jogabilidade/RowPausa"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Controles" type="VBoxContainer" parent="Panel/Margin/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TextoControles" type="RichTextLabel" parent="Panel/Margin/VBox/Tabs/Controles"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[b]Combate Tático em Tempo Real:[/b]
+• [b]Botão Direito do Mouse:[/b] Mover esquadrão / atacar alvo
+• [b]ESPAÇO:[/b] Pausa Tática (desacelerar tempo para dar ordens)
+• [b]SHIFT:[/b] Alternar Modo Furtivo (esconder na Mata Densa)
+• [b]Teclas 1 a 4:[/b] Habilidades de Classe, Espíritos-Guia e Isca Sonora
+• [b]WASD / Roda do Mouse:[/b] Mover câmera e aplicar zoom
+• [b]ESC:[/b] Abrir / Fechar Menu de Pausa"
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnSalvarFechar" type="Button" parent="Panel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Salvar e Fechar"

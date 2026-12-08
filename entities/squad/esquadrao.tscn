@@ -1,0 +1,79 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://entities/squad/esquadrao_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://entities/squad/guerreiro.tscn" id="2_guerreiro"]
+[ext_resource type="Resource" path="res://data/classes/lanceiro.tres" id="3_c_lanceiro"]
+[ext_resource type="Resource" path="res://data/classes/arqueiro.tres" id="4_c_arqueiro"]
+[ext_resource type="Resource" path="res://data/classes/curandeiro.tres" id="5_c_curandeiro"]
+[ext_resource type="Resource" path="res://data/classes/paje.tres" id="6_c_paje"]
+[ext_resource type="Resource" path="res://data/espiritos/jiboia.tres" id="7_e_jiboia"]
+[ext_resource type="Resource" path="res://data/espiritos/harpia.tres" id="8_e_harpia"]
+[ext_resource type="Resource" path="res://data/espiritos/onca.tres" id="9_e_onca"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/lanceiro_sheet.png" id="10_t_lanceiro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/arqueiro_sheet.png" id="11_t_arqueiro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/curandeiro_sheet.png" id="12_t_curandeiro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/paje_sheet.png" id="13_t_paje"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/lanceiro_walk_dir.png" id="14_l_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/lanceiro_attack_dir.png" id="15_l_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/lanceiro_stealth_dir.png" id="16_l_stealth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/arqueiro_walk_dir.png" id="17_a_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/arqueiro_attack_dir.png" id="18_a_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/arqueiro_stealth_dir.png" id="19_a_stealth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/curandeiro_walk_dir.png" id="20_c_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/curandeiro_attack_dir.png" id="21_c_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/paje_walk_dir.png" id="22_p_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/paje_attack_dir.png" id="23_p_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/curandeiro_stealth_dir.png" id="24_c_stealth"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets_dir/paje_stealth_dir.png" id="25_p_stealth"]
+
+[node name="Esquadrao" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_ctrl")
+
+[node name="Lanceiro" parent="." instance=ExtResource("2_guerreiro")]
+position = Vector2(0, -32)
+classe_data = ExtResource("3_c_lanceiro")
+espirito_data = ExtResource("7_e_jiboia")
+spritesheet_texture = ExtResource("10_t_lanceiro")
+walk_dir_texture = ExtResource("14_l_walk")
+walk_dir_cols = 7
+attack_dir_texture = ExtResource("15_l_atk")
+attack_dir_cols = 6
+stealth_dir_texture = ExtResource("16_l_stealth")
+stealth_dir_cols = 6
+
+[node name="Arqueiro" parent="." instance=ExtResource("2_guerreiro")]
+position = Vector2(-36, 12)
+classe_data = ExtResource("4_c_arqueiro")
+espirito_data = ExtResource("8_e_harpia")
+spritesheet_texture = ExtResource("11_t_arqueiro")
+walk_dir_texture = ExtResource("17_a_walk")
+walk_dir_cols = 8
+attack_dir_texture = ExtResource("18_a_atk")
+attack_dir_cols = 6
+stealth_dir_texture = ExtResource("19_a_stealth")
+stealth_dir_cols = 6
+
+[node name="Curandeiro" parent="." instance=ExtResource("2_guerreiro")]
+position = Vector2(36, 12)
+classe_data = ExtResource("5_c_curandeiro")
+espirito_data = ExtResource("9_e_onca")
+spritesheet_texture = ExtResource("12_t_curandeiro")
+walk_dir_texture = ExtResource("20_c_walk")
+walk_dir_cols = 6
+attack_dir_texture = ExtResource("21_c_atk")
+attack_dir_cols = 6
+stealth_dir_texture = ExtResource("24_c_stealth")
+stealth_dir_cols = 6
+
+[node name="Paje" parent="." instance=ExtResource("2_guerreiro")]
+position = Vector2(0, 38)
+classe_data = ExtResource("6_c_paje")
+espirito_data = ExtResource("9_e_onca")
+spritesheet_texture = ExtResource("13_t_paje")
+walk_dir_texture = ExtResource("22_p_walk")
+walk_dir_cols = 8
+attack_dir_texture = ExtResource("23_p_atk")
+attack_dir_cols = 6
+stealth_dir_texture = ExtResource("25_p_stealth")
+stealth_dir_cols = 6

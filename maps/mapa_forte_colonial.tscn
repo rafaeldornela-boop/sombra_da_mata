@@ -1,0 +1,191 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/mapa_bioma_base.gd" id="1_base"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Obs"]
+size = Vector2(72, 56)
+
+[sub_resource type="CircleShape2D" id="Shape_Mata"]
+radius = 86.0
+
+[sub_resource type="CircleShape2D" id="Shape_Obj"]
+radius = 52.0
+
+[node name="MapaForteColonial" type="Node2D"]
+script = ExtResource("1_base")
+mapa_id = "mapa_forte_colonial"
+titulo_mapa = "Forte Colonial e Cais das Caravelas"
+bioma_id = "forte_colonial"
+tileset_path = "res://assets/tilesets/tileset_forte_colonial.tres"
+cor_noite = Color(0.60, 0.65, 0.74, 1)
+cor_chao_fallback = Color(0.20, 0.19, 0.17, 1)
+musica_chave = "combate"
+ambiente_chave = "chuva"
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="Chao" type="TileMapLayer" parent="NavigationRegion2D"]
+z_index = -10
+
+[node name="Obstaculos" type="Node2D" parent="."]
+
+[node name="Obs1" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(980, 540)
+metadata/prop_png = "barricada_madeira.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Muralha Oeste"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs1"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs2" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(980, 820)
+metadata/prop_png = "barricada_madeira.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Portão Sul"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs2"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs3" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1340, 640)
+metadata/prop_png = "canhao_bronze.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Bateria de Canhão Norte"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs3"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs4" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1340, 980)
+metadata/prop_png = "canhao_bronze.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Bateria de Canhão Sul"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs4"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs5" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1760, 520)
+metadata/prop_png = "bandeira_portugal.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Estandarte Colonial"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs5"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs6" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(2120, 1160)
+metadata/prop_png = "bote_portugues.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Cais das Caravelas"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs6"]
+shape = SubResource("Shape_Obs")
+
+[node name="ZonasMataDensa" type="Node2D" parent="."]
+
+[node name="Mata1" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(460, 780)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata1"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata2" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(740, 460)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata2"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata3" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1180, 320)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata3"]
+shape = SubResource("Shape_Mata")
+
+[node name="Objetivos" type="Node2D" parent="."]
+
+[node name="Obj1" type="Area2D" parent="Objetivos"]
+position = Vector2(1440, 640)
+metadata/objetivo_id = "sabotar_canhao_norte"
+metadata/prop_png = "canhao_bronze.png"
+metadata/rotulo = "Sabotar Canhão Norte"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj1"]
+shape = SubResource("Shape_Obj")
+
+[node name="Obj2" type="Area2D" parent="Objetivos"]
+position = Vector2(1840, 760)
+metadata/objetivo_id = "incendiar_paiol_forte"
+metadata/prop_png = "barril_polvora.png"
+metadata/rotulo = "Paiol Central do Forte"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj2"]
+shape = SubResource("Shape_Obj")
+
+[node name="Obj3" type="Area2D" parent="Objetivos"]
+position = Vector2(2180, 1060)
+metadata/objetivo_id = "incendiar_cais_caravelas"
+metadata/prop_png = "barril_polvora.png"
+metadata/rotulo = "Pólvora do Cais"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj3"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontosTocaia" type="Node2D" parent="."]
+
+[node name="Tocaia1" type="Area2D" parent="PontosTocaia"]
+position = Vector2(580, 280)
+
+[node name="Col" type="CollisionShape2D" parent="PontosTocaia/Tocaia1"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontoExtracao" type="Area2D" parent="."]
+position = Vector2(200, 260)
+
+[node name="Col" type="CollisionShape2D" parent="PontoExtracao"]
+shape = SubResource("Shape_Mata")
+
+[node name="SpawnsInimigos" type="Node2D" parent="."]
+
+[node name="SpawnInimigo1" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1120, 680)
+metadata/tipo_inimigo = "couraceiro"
+metadata/patrulha_dx = 0
+metadata/patrulha_dy = 220
+
+[node name="SpawnInimigo2" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1480, 560)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = 180
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo3" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1520, 980)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = 220
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo4" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1880, 860)
+metadata/tipo_inimigo = "couraceiro"
+metadata/patrulha_dx = 0
+metadata/patrulha_dy = -180
+
+[node name="SpawnInimigo5" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(2100, 980)
+metadata/tipo_inimigo = "arcabuzeiro"
+metadata/patrulha_dx = -160
+metadata/patrulha_dy = 0
+
+[node name="SpawnEsquadrao" type="Marker2D" parent="."]
+position = Vector2(220, 540)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.60, 0.65, 0.74, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.85, 0.85)

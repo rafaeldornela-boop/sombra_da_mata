@@ -1,0 +1,510 @@
+{
+    "versao":  "1.0",
+    "retratos_personagens":  {
+                                 "paje":  "res://assets/sprites/portraits/retrato_paje.png",
+                                 "lanceiro":  "res://assets/sprites/portraits/retrato_lanceiro.png",
+                                 "arqueiro":  "res://assets/sprites/portraits/retrato_arqueiro.png",
+                                 "curandeiro":  "res://assets/sprites/portraits/retrato_curandeiro.png",
+                                 "batedor":  "res://assets/sprites/portraits/retrato_batedor.png"
+                             },
+    "briefings_missoes":  {
+                              "m01_sabotagem_polvora":  {
+                                                            "ato":  1,
+                                                            "titulo":  "Pólvora na Chuva",
+                                                            "dica_tatica":  "Use Mata Densa (SHIFT) e atraia patrulhas com Isca Sonora antes de incendiar os barris.",
+                                                            "falas":  [
+                                                                          {
+                                                                              "orador":  "Pajé Aruã",
+                                                                              "retrato":  "paje",
+                                                                              "texto":  "Os invasores ergueram um acampamento na margem oeste. Trouxeram barris de pó negro que cospem trovão."
+                                                                          },
+                                                                          {
+                                                                              "orador":  "Jaci (Arqueiro)",
+                                                                              "retrato":  "arqueiro",
+                                                                              "texto":  "Na chuva a pólvora deles falha. Se nos movermos pelas copas e usarmos iscas sonoras, podemos destruir o estoque sem travar batalha frontal."
+                                                                          },
+                                                                          {
+                                                                              "orador":  "Kauã (Lanceiro)",
+                                                                              "retrato":  "lanceiro",
+                                                                              "texto":  "A canoa aguarda na curva do rio. Se o cerco apertar, recuamos vivos — o que for sabotado permanecerá destruído."
+                                                                          }
+                                                                      ]
+                                                        },
+                              "m02_alianca_cachoeiras":  {
+                                                             "ato":  1,
+                                                             "titulo":  "Sinais nas Cachoeiras",
+                                                             "dica_tatica":  "Evite alarmar os batedores antes de alcançar a fogueira da tribo aliada.",
+                                                             "falas":  [
+                                                                           {
+                                                                               "orador":  "Pajé Aruã",
+                                                                               "retrato":  "paje",
+                                                                               "texto":  "O povo das Cachoeiras enviou fumaça branca ao entardecer. Precisam de reforço contra uma coluna bandeirante."
+                                                                           },
+                                                                           {
+                                                                               "orador":  "Iara (Curandeira)",
+                                                                               "retrato":  "curandeiro",
+                                                                               "texto":  "Selar esta aliança abrirá rotas de mantimentos e novos guerreiros para a nossa aldeia."
+                                                                           }
+                                                                       ]
+                                                         },
+                              "m03_ervas_ruinas":  {
+                                                       "ato":  1,
+                                                       "titulo":  "Raízes das Ruínas Antigas",
+                                                       "dica_tatica":  "Coletar amostras botânicas destrava veneno de curare e cataplasmas na Casa de Ervas.",
+                                                       "falas":  [
+                                                                     {
+                                                                         "orador":  "Iara (Curandeira)",
+                                                                         "retrato":  "curandeiro",
+                                                                         "texto":  "Nas pedras esculpidas do planalto cresce a raiz-de-sombra. Sem ela, não venceremos as armaduras de ferro."
+                                                                     },
+                                                                     {
+                                                                         "orador":  "Pajé Aruã",
+                                                                         "retrato":  "paje",
+                                                                         "texto":  "Caminhem em silêncio: os antigos espíritos da serra observam quem pisa nos petróglifos."
+                                                                     }
+                                                                 ]
+                                                   },
+                              "m04_rastros_curupira":  {
+                                                           "ato":  1,
+                                                           "titulo":  "Pegadas Invertidas",
+                                                           "dica_tatica":  "As pegadas do Curupira apontam para o lado contrário. Use o Canto do Pajé ou a Harpia para revelá-lo.",
+                                                           "falas":  [
+                                                                         {
+                                                                             "orador":  "Jaci (Arqueiro)",
+                                                                             "retrato":  "arqueiro",
+                                                                             "texto":  "Encontramos armadilhas de espinhos e trilhas que voltam para o mesmo lugar. É território do Curupira."
+                                                                         },
+                                                                         {
+                                                                             "orador":  "Pajé Aruã",
+                                                                             "retrato":  "paje",
+                                                                             "texto":  "Ele está enfurecido com as machadadas coloniais. Não o enfrente às cegas — revele sua presença com o canto ritual ou guie os invasores até ele."
+                                                                         }
+                                                                     ]
+                                                       },
+                              "m05_ponte_ilha":  {
+                                                     "ato":  1,
+                                                     "titulo":  "Travessia da Ilha",
+                                                     "dica_tatica":  "Use a Constrição da Jiboia para imobilizar Couraceiros no estreito da ponte.",
+                                                     "falas":  [
+                                                                   {
+                                                                       "orador":  "Kauã (Lanceiro)",
+                                                                       "retrato":  "lanceiro",
+                                                                       "texto":  "Os colonos tentam tomar a ponte fluvial que liga nossa bacia à Tribo da Ilha."
+                                                                   },
+                                                                   {
+                                                                       "orador":  "Pajé Aruã",
+                                                                       "retrato":  "paje",
+                                                                       "texto":  "Se cortarmos o avanço deles aqui, ganharemos fôlego para a guerra no rio."
+                                                                   }
+                                                               ]
+                                                 },
+                              "m06_fogo_cruzado_boitata":  {
+                                                               "ato":  2,
+                                                               "titulo":  "Serpente de Fogo",
+                                                               "dica_tatica":  "Isca Sonora entre portugueses e o Boitatá inicia Fogo Cruzado automático entre as duas facções.",
+                                                               "falas":  [
+                                                                             {
+                                                                                 "orador":  "Pajé Aruã",
+                                                                                 "retrato":  "paje",
+                                                                                 "texto":  "O charco arde em labaredas azuladas. O Boitatá despertou para punir os incendiários da mata."
+                                                                             },
+                                                                             {
+                                                                                 "orador":  "Jaci (Arqueiro)",
+                                                                                 "retrato":  "arqueiro",
+                                                                                 "texto":  "Os arcabuzeiros estão montando cerco bem ao lado do charco. Uma isca bem jogada fará o fogo consumir o aço."
+                                                                             }
+                                                                         ]
+                                                           },
+                              "m07_emboscada_foz":  {
+                                                        "ato":  2,
+                                                        "titulo":  "Emboscada na Foz",
+                                                        "dica_tatica":  "Ataque das moitas na margem antes que o bote desembarque reforços.",
+                                                        "falas":  [
+                                                                      {
+                                                                          "orador":  "Kauã (Lanceiro)",
+                                                                          "retrato":  "lanceiro",
+                                                                          "texto":  "Suprimentos descem das caravelas em botes rasos. É a chance de tomar pólvora e ferro de uma só vez."
+                                                                      },
+                                                                      {
+                                                                          "orador":  "Iara (Curandeira)",
+                                                                          "retrato":  "curandeiro",
+                                                                          "texto":  "Lembrem-se da tocaia: se o estresse subir demais sob fogo de canhão, recuem para as árvores."
+                                                                      }
+                                                                  ]
+                                                    },
+                              "m08_defesa_litoral_sul":  {
+                                                             "ato":  2,
+                                                             "titulo":  "Brasas no Litoral Sul",
+                                                             "dica_tatica":  "Proteja a aldeia aliada interceptando os flanqueadores antes que alcancem as ocas.",
+                                                             "falas":  [
+                                                                           {
+                                                                               "orador":  "Pajé Aruã",
+                                                                               "retrato":  "paje",
+                                                                               "texto":  "A Tribo do Sul está sob ataque. Se cair, o Avanço Colonial fechará toda a margem sul."
+                                                                           },
+                                                                           {
+                                                                               "orador":  "Kauã (Lanceiro)",
+                                                                               "retrato":  "lanceiro",
+                                                                               "texto":  "Seguraremos a linha. Nenhuma oca arderá esta noite."
+                                                                           }
+                                                                       ]
+                                                         },
+                              "m09_pantano_corpo_seco":  {
+                                                             "ato":  2,
+                                                             "titulo":  "Onde a Terra Rejeita",
+                                                             "dica_tatica":  "O Corpo-Seco se camufla e salta no último guerreiro da fila. Flechas Incendiárias causam dano dobrado.",
+                                                             "falas":  [
+                                                                           {
+                                                                               "orador":  "Iara (Curandeira)",
+                                                                               "retrato":  "curandeiro",
+                                                                               "texto":  "Nem os grilos cantam neste pântano seco. Dizem que um Corpo-Seco espreita imóvel entre os troncos mortos."
+                                                                           },
+                                                                           {
+                                                                               "orador":  "Jaci (Arqueiro)",
+                                                                               "retrato":  "arqueiro",
+                                                                               "texto":  "Mantenham o esquadrão fechado, protejam a retaguarda e preparem flechas de fogo."
+                                                                           }
+                                                                       ]
+                                                         },
+                              "m10_bloqueio_bandeira_norte":  {
+                                                                  "ato":  2,
+                                                                  "titulo":  "Marcha da Bandeira Norte",
+                                                                  "dica_tatica":  "Abata primeiro os batedores e use dardos de curare nos Couraceiros.",
+                                                                  "falas":  [
+                                                                                {
+                                                                                    "orador":  "Kauã (Lanceiro)",
+                                                                                    "retrato":  "lanceiro",
+                                                                                    "texto":  "Uma bandeira pesada avança pelo norte abrindo picadas com ferro e fogo."
+                                                                                },
+                                                                                {
+                                                                                    "orador":  "Pajé Aruã",
+                                                                                    "retrato":  "paje",
+                                                                                    "texto":  "Quebrem a formação deles na mata fechada antes que cheguem ao coração do território."
+                                                                                }
+                                                                            ]
+                                                              },
+                              "m11_resgate_gaiolas":  {
+                                                          "ato":  2,
+                                                          "titulo":  "Quebrar as Correntes",
+                                                          "dica_tatica":  "Resgatar os cativos amplia seu elenco na Aldeia; extraia pela canoa assim que abrir as gaiolas.",
+                                                          "falas":  [
+                                                                        {
+                                                                            "orador":  "Iara (Curandeira)",
+                                                                            "retrato":  "curandeiro",
+                                                                            "texto":  "Nossos irmãos estão presos em gaiolas de madeira no acampamento oeste. Eles não resistirão até o amanhecer."
+                                                                        },
+                                                                        {
+                                                                            "orador":  "Jaci (Arqueiro)",
+                                                                            "retrato":  "arqueiro",
+                                                                            "texto":  "Entramos calados, soltamos as trancas e desaparecemos na neblina."
+                                                                        }
+                                                                    ]
+                                                      },
+                              "m12_ritual_samauma":  {
+                                                         "ato":  3,
+                                                         "titulo":  "Despertar da Samaúma",
+                                                         "dica_tatica":  "Mantenha o Pajé vivo no altar para reduzir drasticamente a Fúria da Mata.",
+                                                         "falas":  [
+                                                                       {
+                                                                           "orador":  "Pajé Aruã",
+                                                                           "retrato":  "paje",
+                                                                           "texto":  "A Grande Samaúma clama por equilíbrio. Se concluirmos o canto ancestral em suas raízes, a mata voltará a reconhecer nossos passos."
+                                                                       },
+                                                                       {
+                                                                           "orador":  "Kauã (Lanceiro)",
+                                                                           "retrato":  "lanceiro",
+                                                                           "texto":  "A floresta inteira vai tremer durante o ritual. Formem perímetro ao redor do Pajé."
+                                                                       }
+                                                                   ]
+                                                     },
+                              "m13_covil_mapinguari":  {
+                                                           "ato":  3,
+                                                           "titulo":  "O Rugido da Serra",
+                                                           "dica_tatica":  "Flechas pela frente ricocheteiam na couraça do Mapinguari. Espere o Rugido abrir o ponto fraco ou ataque pelas costas.",
+                                                           "falas":  [
+                                                                         {
+                                                                             "orador":  "Jaci (Arqueiro)",
+                                                                             "retrato":  "arqueiro",
+                                                                             "texto":  "As cavernas a oeste fedem a enxofre e folhas podres. O Mapinguari bloqueia a passagem das serras."
+                                                                         },
+                                                                         {
+                                                                             "orador":  "Pajé Aruã",
+                                                                             "retrato":  "paje",
+                                                                             "texto":  "O rugido de sua boca abdominal estilhaça a coragem dos homens. Quando ele abrir o peito para rugir, acertem sem hesitar."
+                                                                         }
+                                                                     ]
+                                                       },
+                              "m14_assalto_forte":  {
+                                                        "ato":  3,
+                                                        "titulo":  "Queda do Forte Colonial",
+                                                        "dica_tatica":  "Incursão longa: você pode sabotar os canhões, recuar pela canoa e voltar em uma segunda incursão.",
+                                                        "falas":  [
+                                                                      {
+                                                                          "orador":  "Kauã (Lanceiro)",
+                                                                          "retrato":  "lanceiro",
+                                                                          "texto":  "O Forte de pedra é o coração do cerco. Com os canhões calados, a costa ficará exposta."
+                                                                      },
+                                                                      {
+                                                                          "orador":  "Iara (Curandeira)",
+                                                                          "retrato":  "curandeiro",
+                                                                          "texto":  "Levem cataplasmas e flechas incendiárias. Hoje cada passo decide o destino da aldeia."
+                                                                      }
+                                                                  ]
+                                                    },
+                              "m15_fogo_nas_caravelas":  {
+                                                             "ato":  3,
+                                                             "titulo":  "Cinzas no Horizonte",
+                                                             "dica_tatica":  "Incendeie os depósitos de pólvora no cais para selar a vitória da campanha!",
+                                                             "falas":  [
+                                                                           {
+                                                                               "orador":  "Pajé Aruã",
+                                                                               "retrato":  "paje",
+                                                                               "texto":  "As caravelas estão ancoradas no cais. Se o fogo alcançar os porões de pólvora esta noite, a expedição jamais voltará a estas águas."
+                                                                           },
+                                                                           {
+                                                                               "orador":  "Kauã (Lanceiro)",
+                                                                               "retrato":  "lanceiro",
+                                                                               "texto":  "Pelos que caíram na mata e pelos espíritos que nos guiam — avancem!"
+                                                                           }
+                                                                       ]
+                                                         }
+                          },
+    "dilemas_geoscape":  [
+                             {
+                                 "id":  "dil_prisioneiros_vs_rio",
+                                 "titulo":  "Dupla Urgência na Bacia",
+                                 "retrato":  "paje",
+                                 "descricao":  "Mensageiros chegam ao mesmo tempo: bandeirantes arrastam cativos ao norte enquanto mercúrio e pólvora escorrem para o igarapé sagrado. Só há tempo para enviar apoio rápido a um lado.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Resgatar os Cativos (+4 Mantimentos, +1 Fúria da Mata)",
+                                                 "resultado":  "Os resgatados reforçam os estoques da aldeia, mas o igarapé envenenado enfurece os espíritos da mata.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  4,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  2
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  -1,
+                                                                  "furia_da_mata":  1
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Purificar o Igarapé (+8 Harmonia, -1 Fúria da Mata, +1 Avanço Colonial)",
+                                                 "resultado":  "O canto do Pajé limpa as águas e acalma a floresta, mas a patrulha do norte consolida um novo posto.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  2,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  8
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  1,
+                                                                  "furia_da_mata":  -1
+                                                              }
+                                             }
+                             },
+                             {
+                                 "id":  "dil_polvora_vs_samauma",
+                                 "titulo":  "Carregamento Encalhado",
+                                 "retrato":  "arqueiro",
+                                 "descricao":  "Um bote português encalhou num banco de areia carregado de aço e pólvora. Porém, os batedores viram rastros recentes do Boitatá rondando o local.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Saquear o Bote (+4 Espólio Colonial, +1 Fúria da Mata)",
+                                                 "resultado":  "Você recupera lâminas e pólvora valiosas, mas perturba o território da serpente de fogo.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  4,
+                                                                  "harmonia":  0
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  1
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Afundar em Silêncio como Oferenda (+6 Harmonia, -1 Avanço Colonial)",
+                                                 "resultado":  "O carregamento desaparece nas águas escuras sem despertar a ira da mata, atrasando os invasores.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  1,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  6
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  -1,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             }
+                             },
+                             {
+                                 "id":  "dil_tempestade_ervas",
+                                 "titulo":  "Colheita Sob Tempestade",
+                                 "retrato":  "curandeiro",
+                                 "descricao":  "Uma chuva torrencial fez desabrochar orquídeas medicinais raras na encosta. Colher agora exige gastar mantimentos extras para a expedição.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Enviar Coletores (-2 Mantimentos, +5 Botânica)",
+                                                 "resultado":  "Os cestos voltam repletos de folhas raras para cataplasmas e curare.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  -2,
+                                                                  "botanica":  5,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  2
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Poupar Forças na Aldeia (+2 Mantimentos)",
+                                                 "resultado":  "O esquadrão descansa sob a chuva e conserva provisões para a próxima incursão.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  2,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  0
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             }
+                             },
+                             {
+                                 "id":  "dil_desertores_coloniais",
+                                 "titulo":  "Desertores na Neblina",
+                                 "retrato":  "lanceiro",
+                                 "descricao":  "Dois marinheiros desertores abandonaram o forte com mapas das patrulhas e pedem passagem segura pelo rio em troca de armas.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Aceitar Mapas e Armas (+3 Espólio, -1 Avanço Colonial, -4 Harmonia)",
+                                                 "resultado":  "As informações enfraquecem o cerco colonial, embora os anciãos desconfiem do pacto.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  3,
+                                                                  "harmonia":  -4
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  -1,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Expulsá-los das Terras (+5 Harmonia, +1 Avanço Colonial)",
+                                                 "resultado":  "A aldeia mantém seus segredos intactos e fortalece o vínculo espiritual, mas os desertores retornam ao forte.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  5
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  1,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             }
+                             },
+                             {
+                                 "id":  "dil_tributo_espiritual",
+                                 "titulo":  "Assobio na Beira da Aldeia",
+                                 "retrato":  "paje",
+                                 "descricao":  "Assobios agudos ecoam ao redor das ocas durante a madrugada. O Curupira testa os limites da nossa vigilância.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Realizar Oferenda de Ervas (-2 Botânica, -1 Fúria da Mata, +6 Harmonia)",
+                                                 "resultado":  "O assobio se afasta para o lado do acampamento português, acalmando os ânimos da floresta.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  -2,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  6
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  -1
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Reforçar Vigias com Tochas (+1 Fúria da Mata, +2 Mantimentos)",
+                                                 "resultado":  "As tochas afastam qualquer invasor noturno, mas irritam os guardiões da mata.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  2,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  0
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  1
+                                                              }
+                                             }
+                             },
+                             {
+                                 "id":  "dil_conselho_tribos",
+                                 "titulo":  "Mensageiro das Tribos",
+                                 "retrato":  "lanceiro",
+                                 "descricao":  "Uma tribo vizinha oferece trocar sementes medicinais por armas capturadas dos portugueses.",
+                                 "opcao_a":  {
+                                                 "rotulo":  "Trocar Espólio por Botânica (-2 Espólio, +4 Botânica, +4 Harmonia)",
+                                                 "resultado":  "A troca fortalece a aliança e abastece a Casa de Ervas.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  0,
+                                                                  "botanica":  4,
+                                                                  "espolio_colonial":  -2,
+                                                                  "harmonia":  4
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             },
+                                 "opcao_b":  {
+                                                 "rotulo":  "Guardar o Aço para Nossa Oficina (+2 Mantimentos)",
+                                                 "resultado":  "Você conserva o espólio para forjar pontas de aço e recebe provisões de cortesia.",
+                                                 "recursos":  {
+                                                                  "mantimentos":  2,
+                                                                  "botanica":  0,
+                                                                  "espolio_colonial":  0,
+                                                                  "harmonia":  0
+                                                              },
+                                                 "relogios":  {
+                                                                  "avanco_colonial":  0,
+                                                                  "furia_da_mata":  0
+                                                              }
+                                             }
+                             }
+                         ],
+    "tutorial_missao_1":  [
+                              {
+                                  "id":  "mover_esquadrao",
+                                  "titulo":  "1/6 — Movimento de Esquadrão",
+                                  "texto":  "Clique com o botão direito no chão para mover seu esquadrão junto. Use WASD ou arraste a câmera para explorar a clareira."
+                              },
+                              {
+                                  "id":  "mata_densa_furtivo",
+                                  "titulo":  "2/6 — Furtividade e Mata Densa",
+                                  "texto":  "Pressione SHIFT para entrar em Modo Furtivo e posicione seus guerreiros dentro das moitas de Mata Densa para ficar OCULTO das patrulhas."
+                              },
+                              {
+                                  "id":  "pausa_tatica",
+                                  "titulo":  "3/6 — Pausa Tática (Câmera Lenta)",
+                                  "texto":  "Pressione ESPAÇO a qualquer momento para desacelerar o tempo, analisar os cones de visão e planejar habilidades com calma."
+                              },
+                              {
+                                  "id":  "isca_fogo_cruzado",
+                                  "titulo":  "4/6 — Isca Sonora e Fogo Cruzado",
+                                  "texto":  "Use as teclas 1 a 4 para acionar Espíritos-Guia e a Isca Sonora. Jogue a isca entre portugueses e o Boitatá para fazê-los lutar entre si!"
+                              },
+                              {
+                                  "id":  "clima_polvora",
+                                  "titulo":  "5/6 — Clima e Estresse",
+                                  "texto":  "Na chuva, arcabuzes portugueses têm 35% de chance de falhar! Fique atento ao Desequilíbrio Espiritual e use a Tocaia para descansar."
+                              },
+                              {
+                                  "id":  "extracao_canoa",
+                                  "titulo":  "6/6 — Extração Persistente pela Canoa",
+                                  "texto":  "Se a incursão ficar pesada demais, recue até a Canoa na margem. Os objetivos já feitos permanecem concluídos na próxima incursão."
+                              }
+                          ]
+}

@@ -1,0 +1,97 @@
+{
+  "versao": "1.0",
+  "slots_base_esquadrao": 8,
+  "itens": {
+    "cataplasmas": {
+      "nome": "Cataplasma Herbal",
+      "peso_slots": 1,
+      "max_pilha": 4,
+      "tipo": "cura",
+      "desc": "Restaura 45 HP e estanca hemorragia imediatamente.",
+      "efeito": {
+        "cura_hp": 45,
+        "remove_hemorragia": true,
+        "remove_veneno": true
+      }
+    },
+    "ervas_rituais": {
+      "nome": "Ervas Rituais de Tocaia",
+      "peso_slots": 1,
+      "max_pilha": 3,
+      "tipo": "tocaia",
+      "desc": "Consumível obrigatório para montar Tocaia Camuflada (descanso, redução de estresse e save no meio da incursão).",
+      "efeito": {
+        "permite_tocaia": true,
+        "reduz_estresse_grupo": 35,
+        "cura_grupo": 25
+      }
+    },
+    "flechas_incendiarias": {
+      "nome": "Flechas Incendiárias",
+      "peso_slots": 1,
+      "max_pilha": 4,
+      "tipo": "municao",
+      "desc": "Adiciona fogo aos próximos 3 disparos (dano x2 contra Corpo-Seco e explode barris de pólvora).",
+      "efeito": {
+        "cargas": 3,
+        "elemento": "fogo",
+        "bonus_dano": 8
+      }
+    },
+    "dardos_curare": {
+      "nome": "Dardos de Curare",
+      "peso_slots": 1,
+      "max_pilha": 4,
+      "tipo": "municao",
+      "desc": "Adiciona veneno que ignora 100% da armadura de Couraceiros e reduz velocidade por 6s.",
+      "efeito": {
+        "cargas": 3,
+        "ignora_armadura": true,
+        "veneno_dps": 7
+      }
+    },
+    "iscas_sonoras": {
+      "nome": "Isca Sonora de Bambu",
+      "peso_slots": 1,
+      "max_pilha": 4,
+      "tipo": "tatico",
+      "desc": "Arremessa um som alto que atrai patrulhas ou provoca Fogo Cruzado entre facções.",
+      "efeito": {
+        "raio_som": 460.0
+      }
+    },
+    "armadilhas_estaca": {
+      "nome": "Armadilha de Estacas / Rede",
+      "peso_slots": 2,
+      "max_pilha": 2,
+      "tipo": "tatico",
+      "desc": "Causa 35 de dano, hemorragia e imobiliza inimigos perseguidores (excelente contra Cães de Caça).",
+      "efeito": {
+        "dano": 35,
+        "imobiliza_seg": 4.0
+      }
+    },
+    "pontas_aco": {
+      "nome": "Pontas de Aço Saqueado",
+      "peso_slots": 1,
+      "max_pilha": 2,
+      "tipo": "equipamento",
+      "desc": "Passivo durante toda a incursão: +35% perfuração de armadura para o esquadrão.",
+      "efeito": {
+        "perfuracao_passiva": 0.35
+      }
+    },
+    "tonico_estamina": {
+      "nome": "Tônico de Guaraná e Raízes",
+      "peso_slots": 1,
+      "max_pilha": 3,
+      "tipo": "suporte",
+      "desc": "Reduz fadiga em campo e concede +25% velocidade de movimento por 12s.",
+      "efeito": {
+        "bonus_vel": 0.25,
+        "duracao_seg": 12.0,
+        "reduz_fadiga": 20
+      }
+    }
+  }
+}

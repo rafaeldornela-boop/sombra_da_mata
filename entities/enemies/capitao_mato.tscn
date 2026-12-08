@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/capitao_mato_ai.gd" id="1_cap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/capitao_mato_sheet.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Shape_Cap"]
+radius = 18.0
+
+[node name="CapitaoMato" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_cap")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("2_tex")
+hframes = 4
+vframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_Cap")

@@ -1,0 +1,65 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/audio_teste.gd" id="1"]
+
+[node name="AudioTeste" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Fundo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.11, 0.10, 1.0)
+
+[node name="Margem" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Margem"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Margem/VBox"]
+layout_mode = 2
+text = "SOMBRA DA MATA — Mesa de Teste de Audio (Trilhas, Ambientes e 20 SFX)"
+
+[node name="LblStatus" type="Label" parent="Margem/VBox"]
+layout_mode = 2
+text = "Clique em qualquer botao abaixo para ouvir em tempo real."
+
+[node name="GridMusica" type="GridContainer" parent="Margem/VBox"]
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Sep" type="HSeparator" parent="Margem/VBox"]
+layout_mode = 2
+
+[node name="ScrollSFX" type="ScrollContainer" parent="Margem/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GridSFX" type="GridContainer" parent="Margem/VBox/ScrollSFX"]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10

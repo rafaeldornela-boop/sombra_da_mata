@@ -1,0 +1,70 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/teste_blocos_1_2_3.gd" id="1_teste"]
+[ext_resource type="Script" path="res://systems/clima_tatico.gd" id="2_clima"]
+[ext_resource type="Script" path="res://systems/camera_juice.gd" id="3_juice"]
+
+[node name="TesteBlocos123" type="Node2D"]
+position = Vector2(640, 360)
+script = ExtResource("1_teste")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="CameraJuice" type="Node" parent="Camera2D"]
+script = ExtResource("3_juice")
+
+[node name="ClimaTatico" type="CanvasLayer" parent="."]
+script = ExtResource("2_clima")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -126.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LblLog" type="Label" parent="HUD/Panel/VBox"]
+layout_mode = 2
+text = "Sandbox dos Blocos 1, 2 e 3"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="HUD/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BtnPreparacao" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "1. Tela Preparação"
+
+[node name="BtnClima" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "2. Alternar Chuva/Seca"
+
+[node name="BtnPolvora" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "3. Testar Pólvora"
+
+[node name="BtnRugido" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "4. Rugido + Shake"
+
+[node name="BtnRecuo" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "5. Simular Recuo"
+
+[node name="BtnVitoria" type="Button" parent="HUD/Panel/VBox/HBox"]
+layout_mode = 2
+text = "6. Simular Vitória"

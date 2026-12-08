@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/jurupari_ai.gd" id="1_jur"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sheets/jurupari_sheet.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Shape_Jur"]
+radius = 20.0
+
+[node name="Jurupari" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_jur")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("2_tex")
+hframes = 4
+vframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_Jur")

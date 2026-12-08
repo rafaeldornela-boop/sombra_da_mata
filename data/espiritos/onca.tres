@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EspiritoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/espirito_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Onca-Pintada"
+bonus_passivo = "Maior furtividade na mata densa e dano critico."
+habilidade_ativa = "Bote Silencioso"
+tempo_recarga = 8.0
+reducao_visibilidade = 0.25

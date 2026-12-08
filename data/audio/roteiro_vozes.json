@@ -1,0 +1,132 @@
+{
+  "versao": "1.0",
+  "perfis_voz": {
+    "lanceiro": {
+      "nome_exibicao": "Kauã (Lanceiro)",
+      "edge_voice": "pt-BR-AntonioNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "descricao": "Voz masculina firme, grave e protetora."
+    },
+    "arqueiro": {
+      "nome_exibicao": "Jaci (Arqueiro)",
+      "edge_voice": "pt-BR-AntonioNeural",
+      "rate": "+6%",
+      "pitch": "+8Hz",
+      "descricao": "Voz masculina jovem focada, ágil e silenciosa."
+    },
+    "curandeiro": {
+      "nome_exibicao": "Iara (Curandeira)",
+      "edge_voice": "pt-BR-FranciscaNeural",
+      "rate": "-2%",
+      "pitch": "-2Hz",
+      "descricao": "Voz feminina serena, compassiva e urgente em combate."
+    },
+    "paje": {
+      "nome_exibicao": "Pajé Aruã",
+      "edge_voice": "pt-BR-AntonioNeural",
+      "rate": "-14%",
+      "pitch": "-18Hz",
+      "descricao": "Voz ancestral pausada, grave e solene."
+    },
+    "batedor": {
+      "nome_exibicao": "Raoni (Batedor)",
+      "edge_voice": "pt-BR-AntonioNeural",
+      "rate": "+10%",
+      "pitch": "+2Hz",
+      "descricao": "Voz alerta, rápida e observadora."
+    },
+    "soldado_portugues": {
+      "nome_exibicao": "Soldado Português",
+      "edge_voice": "pt-PT-DuarteNeural",
+      "rate": "+4%",
+      "pitch": "-2Hz",
+      "descricao": "Sotaque português europeu, tenso na floresta."
+    },
+    "capitao_mato": {
+      "nome_exibicao": "Capitão-do-Mato",
+      "edge_voice": "pt-PT-DuarteNeural",
+      "rate": "-4%",
+      "pitch": "-12Hz",
+      "descricao": "Sotaque português europeu autoritário e áspero."
+    }
+  },
+  "falas_combate": {
+    "lanceiro": {
+      "mover_01": "Avançando. Sigam minha lança.",
+      "mover_02": "Abrindo caminho pela mata.",
+      "furtivo_01": "Abaixem-se. Passo leve nas folhas.",
+      "ataque_01": "Pela aldeia! Caiam!",
+      "ataque_02": "Azagaia lançada!",
+      "interceptar_01": "Fiquem atrás de mim, eu seguro a linha!",
+      "ferido_01": "Fui atingido, mas continuo de pé!",
+      "panico_01": "O estrondo... a mata está fechando sobre nós!",
+      "recuo_01": "Para a canoa! Ninguém fica para trás!",
+      "vitoria_01": "A mata venceu esta noite."
+    },
+    "arqueiro": {
+      "mover_01": "Em movimento, sem fazer ruído.",
+      "mover_02": "Buscando ângulo limpo.",
+      "furtivo_01": "Oculto na folhagem. Eles não me veem.",
+      "ataque_01": "Flecha no alvo.",
+      "ataque_02": "Disparo silencioso!",
+      "emboscada_01": "Nem ouviram de onde veio.",
+      "fogo_cruzado_01": "Deu certo! Os invasores estão lutando contra a criatura!",
+      "ferido_01": "Preciso de cobertura, levei um tiro!",
+      "panico_01": "Minhas mãos estão tremendo... são muitos!",
+      "vitoria_01": "Aljava quase vazia, mas o trabalho está feito."
+    },
+    "curandeiro": {
+      "mover_01": "Estou logo atrás de vocês.",
+      "furtivo_01": "Silêncio... ouçam os pássaros.",
+      "curar_01": "Aguente firme, aplicando cataplasma!",
+      "curar_02": "Hemorragia estancada. Volte para a luta.",
+      "ataque_01": "Dardo de curare disparado!",
+      "tocaia_01": "Tocaia pronta. Descansem e respirem fundo.",
+      "ferido_01": "Estou sangrando! Preciso recuar!",
+      "panico_01": "Não consigo salvar todos se continuarmos aqui!",
+      "vitoria_01": "Todos vivos. Vamos voltar para a aldeia."
+    },
+    "paje": {
+      "mover_01": "Os ancestrais guiam nossos passos.",
+      "furtivo_01": "Caminhem como sombra entre as raízes.",
+      "calmaria_01": "Respirem. O espírito da floresta nos protege.",
+      "revelar_01": "Que a ilusão se desfaça! Eu te vejo!",
+      "espirito_01": "Desperte, Espírito-Guia! Atenda nosso chamado!",
+      "ataque_01": "A chama espiritual afasta as trevas!",
+      "alerta_folclore_01": "Cuidado! A fúria da mata despertou perto daqui!",
+      "ferido_01": "Meu corpo vacila, mas o espírito permanece.",
+      "panico_01": "As vozes antigas estão gritando alto demais!",
+      "vitoria_01": "Que o equilíbrio retorne a estas águas."
+    },
+    "batedor": {
+      "mover_01": "Rastros frescos à frente, sigam-me.",
+      "furtivo_01": "Nem o vento vai nos denunciar.",
+      "armadilha_01": "Estacas armadas. Só esperar a patrulha.",
+      "isca_01": "Isca lançada! Preparem a emboscada.",
+      "ataque_01": "Boleadeira lançada! Alvo preso!",
+      "alerta_cao_01": "Cuidado! Cães de caça farejando nossa trilha!",
+      "ferido_01": "Corte fundo... mas ainda consigo correr.",
+      "vitoria_01": "Caminho limpo até a margem do rio."
+    },
+    "soldado_portugues": {
+      "patrulha_01": "Esta selva maldita é escura demais...",
+      "suspeita_01": "Quem vai lá?! Mexeu-se algo nos arbustos!",
+      "alerta_01": "Emboscada! Formar linha de fogo!",
+      "disparo_01": "Fogo nos arcabuzes!",
+      "falha_polvora_01": "Maldita chuva! A pólvora humedeceu!",
+      "recarregando_01": "A recarregar! Cubram-me!",
+      "folclore_01": "Valha-nos Deus! Que demónio de fogo é aquele?!",
+      "panico_01": "O capitão caiu! Retirada, retirada!"
+    },
+    "capitao_mato": {
+      "comando_01": "Avancem pela picada, sem medo!",
+      "alerta_01": "Encontrámo-los! Cerquem a clareira!",
+      "caes_01": "Soltem os cães! Farejem cada moita!",
+      "disparo_01": "Não deixem nenhum escapar! Fogo!",
+      "folclore_01": "Mantenham a formação! Aço e pólvora contra a besta!",
+      "ferido_01": "Malditos selvagens... vão pagar caro!",
+      "derrota_01": "Impossível... a mata engoliu a bandeira..."
+    }
+  }
+}

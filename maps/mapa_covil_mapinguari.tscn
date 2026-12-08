@@ -1,0 +1,146 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/mapa_bioma_base.gd" id="1_base"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Obs"]
+size = Vector2(72, 56)
+
+[sub_resource type="CircleShape2D" id="Shape_Mata"]
+radius = 86.0
+
+[sub_resource type="CircleShape2D" id="Shape_Obj"]
+radius = 52.0
+
+[node name="MapaCovilMapinguari" type="Node2D"]
+script = ExtResource("1_base")
+mapa_id = "mapa_covil_mapinguari"
+titulo_mapa = "Cavernas da Serra — Covil do Mapinguari"
+bioma_id = "ruinas_serra"
+tileset_path = "res://assets/tilesets/tileset_ruinas_serra.tres"
+cor_noite = Color(0.48, 0.54, 0.62, 1)
+cor_chao_fallback = Color(0.14, 0.15, 0.16, 1)
+musica_chave = "combate"
+ambiente_chave = "mata_noturna"
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="Chao" type="TileMapLayer" parent="NavigationRegion2D"]
+z_index = -10
+
+[node name="Obstaculos" type="Node2D" parent="."]
+
+[node name="Obs1" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(960, 660)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Pilar de Cobertura NW"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs1"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs2" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(960, 940)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Pilar de Cobertura SW"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs2"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs3" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1520, 540)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Pilar de Cobertura NE"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs3"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs4" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1520, 1020)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Pilar de Cobertura SE"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs4"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs5" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1940, 768)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Entrada da Caverna"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs5"]
+shape = SubResource("Shape_Obs")
+
+[node name="ZonasMataDensa" type="Node2D" parent="."]
+
+[node name="Mata1" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(620, 980)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata1"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata2" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(920, 460)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata2"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata3" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1640, 1120)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata3"]
+shape = SubResource("Shape_Mata")
+
+[node name="Objetivos" type="Node2D" parent="."]
+
+[node name="Obj1" type="Area2D" parent="Objetivos"]
+position = Vector2(1640, 768)
+metadata/objetivo_id = "derrotar_mapinguari"
+metadata/prop_png = "fogueira_ritual.png"
+metadata/rotulo = "Arena do Mapinguari"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj1"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontosTocaia" type="Node2D" parent="."]
+
+[node name="Tocaia1" type="Area2D" parent="PontosTocaia"]
+position = Vector2(540, 320)
+
+[node name="Col" type="CollisionShape2D" parent="PontosTocaia/Tocaia1"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontoExtracao" type="Area2D" parent="."]
+position = Vector2(210, 1060)
+
+[node name="Col" type="CollisionShape2D" parent="PontoExtracao"]
+shape = SubResource("Shape_Mata")
+
+[node name="SpawnsInimigos" type="Node2D" parent="."]
+
+[node name="SpawnInimigo1" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1640, 768)
+metadata/tipo_inimigo = "mapinguari"
+metadata/patrulha_dx = -180
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo2" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1240, 360)
+metadata/tipo_inimigo = "curupira"
+metadata/patrulha_dx = 220
+metadata/patrulha_dy = 0
+
+[node name="SpawnEsquadrao" type="Marker2D" parent="."]
+position = Vector2(260, 768)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.48, 0.54, 0.62, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.85, 0.85)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ClasseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/classe_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Arqueiro"
+papel = "Dano e Controle"
+vida_max = 90.0
+dano_base = 26.0
+alcance_ataque = 260.0
+cadencia_ataque = 1.35
+silencioso = true
+cor_identificacao = Color(0.28, 0.72, 0.42, 1)

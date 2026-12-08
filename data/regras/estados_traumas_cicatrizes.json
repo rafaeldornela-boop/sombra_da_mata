@@ -1,0 +1,167 @@
+{
+  "versao": "1.0",
+  "faixas_desequilibrio": [
+    {
+      "id": "calmo",
+      "min": 0,
+      "max": 39,
+      "nome": "Calmo",
+      "precisao_mod": 0.0,
+      "dano_mod": 0.0,
+      "vel_mod": 0.0
+    },
+    {
+      "id": "abalado",
+      "min": 40,
+      "max": 69,
+      "nome": "Abalado",
+      "precisao_mod": -0.1,
+      "dano_mod": 0.0,
+      "vel_mod": -0.05
+    },
+    {
+      "id": "panico",
+      "min": 70,
+      "max": 99,
+      "nome": "Pânico",
+      "precisao_mod": -0.25,
+      "dano_mod": -0.15,
+      "vel_mod": -0.1
+    },
+    {
+      "id": "colapso",
+      "min": 100,
+      "max": 100,
+      "nome": "Colapso Espiritual",
+      "precisao_mod": -0.35,
+      "dano_mod": -0.25,
+      "vel_mod": -0.2
+    }
+  ],
+  "traumas_permanentes": [
+    {
+      "id": "pavor_polvora",
+      "nome": "Pavor de Pólvora",
+      "desc": "Ganha +50% estresse ao ouvir disparos de arcabuz ou canhão.",
+      "mod_estresse_tiro": 0.5
+    },
+    {
+      "id": "medo_escuro",
+      "nome": "Medo da Mata Fechada",
+      "desc": "-10% precisão quando longe de fogueiras ou aliados.",
+      "precisao_mod": -0.1
+    },
+    {
+      "id": "tremor_maos",
+      "nome": "Tremor nas Mãos",
+      "desc": "+20% tempo de recarga em ataques à distância.",
+      "recarga_mod": 0.2
+    },
+    {
+      "id": "paranoia_mata",
+      "nome": "Paranoia da Mata",
+      "desc": "Pode disparar sem ordem mesmo em postura Furtiva se o estresse passar de 65.",
+      "quebra_furtivo": true
+    },
+    {
+      "id": "pesadelo_boitata",
+      "nome": "Olhar Queimado",
+      "desc": "Sofre +25% estresse perto de criaturas folclóricas.",
+      "mod_estresse_folclore": 0.25
+    },
+    {
+      "id": "desconfianca",
+      "nome": "Espírito Fechado",
+      "desc": "Recebe 25% menos cura espiritual do Canto do Pajé.",
+      "mod_cura_estresse": -0.25
+    }
+  ],
+  "cicatrizes_permanentes": [
+    {
+      "id": "olho_marcado",
+      "nome": "Cicatriz no Sobrolho",
+      "desc": "+10% dano crítico em emboscadas, porém -5% precisão de longo alcance.",
+      "critico_bonus": 0.1,
+      "precisao_mod": -0.05
+    },
+    {
+      "id": "queimadura_boitata",
+      "nome": "Marca do Boitatá",
+      "desc": "+25% resistência a fogo, porém -10 HP máximo.",
+      "resist_fogo": 0.25,
+      "hp_max_mod": -10
+    },
+    {
+      "id": "garra_mapinguari",
+      "nome": "Sulco do Mapinguari",
+      "desc": "+8 armadura natural (pele calejada), porém -8 velocidade.",
+      "armadura_mod": 8,
+      "vel_mod": -8
+    },
+    {
+      "id": "estilhaco_arcabuz",
+      "nome": "Estilhaço Colonial",
+      "desc": "-25% estresse ao ouvir tiros (acostumado), porém cansa 15% mais rápido.",
+      "mod_estresse_tiro": -0.25,
+      "fadiga_mod": 0.15
+    },
+    {
+      "id": "picada_sobrevivida",
+      "nome": "Sangue Imune",
+      "desc": "+50% resistência a venenos e sangramento, porém -5% dano físico.",
+      "resist_veneno": 0.5,
+      "dano_mod": -0.05
+    },
+    {
+      "id": "marca_veterano",
+      "nome": "Tatuagem de Sobrevivente",
+      "desc": "+15% ganho de XP e inspira aliados próximos (-10% estresse).",
+      "xp_mod": 0.15,
+      "aura_calma": 0.1
+    }
+  ],
+  "niveis_fadiga": [
+    {
+      "id": "descansado",
+      "min": 0,
+      "max": 34,
+      "nome": "Descansado",
+      "vel_mod": 0.0,
+      "estresse_inicial": 0
+    },
+    {
+      "id": "fatigado",
+      "min": 35,
+      "max": 69,
+      "nome": "Fatigado",
+      "vel_mod": -0.1,
+      "estresse_inicial": 15
+    },
+    {
+      "id": "exausto",
+      "min": 70,
+      "max": 100,
+      "nome": "Exausto (Precisa Rodízio)",
+      "vel_mod": -0.22,
+      "estresse_inicial": 35
+    }
+  ],
+  "niveis_ferimento": {
+    "saudavel": {
+      "dias_cura": 0,
+      "hp_cap_ratio": 1.0
+    },
+    "leve": {
+      "dias_cura": 1,
+      "hp_cap_ratio": 0.85
+    },
+    "grave": {
+      "dias_cura": 3,
+      "hp_cap_ratio": 0.65
+    },
+    "critico": {
+      "dias_cura": 5,
+      "hp_cap_ratio": 0.45
+    }
+  }
+}

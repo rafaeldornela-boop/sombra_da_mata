@@ -1,0 +1,197 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/teste_motor_regras.gd" id="1_tst"]
+
+[node name="TesteMotorRegras" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tst")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.07, 1)
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="RootMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="RootMargin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SOMBRA DA MATA — Motor de Regras RPG, Posturas, IA, Estados e Camadas (ZIP 9)"
+horizontal_alignment = 1
+
+[node name="Split" type="HBoxContainer" parent="RootMargin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ColEsq" type="VBoxContainer" parent="RootMargin/VBox/Split"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="PainelFicha" type="PanelContainer" parent="RootMargin/VBox/Split/ColEsq"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="RootMargin/VBox/Split/ColEsq/PainelFicha"]
+layout_mode = 2
+
+[node name="LblFicha" type="RichTextLabel" parent="RootMargin/VBox/Split/ColEsq/PainelFicha/VBox"]
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+bbcode_enabled = true
+text = ""
+
+[node name="PainelAcoes" type="PanelContainer" parent="RootMargin/VBox/Split/ColEsq"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RowClasse" type="HBoxContainer" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/RowClasse"]
+layout_mode = 2
+text = "Classe do Índio:"
+
+[node name="OptClasse" type="OptionButton" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/RowClasse"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RowPostura" type="HBoxContainer" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/RowPostura"]
+layout_mode = 2
+text = "Postura Tática:"
+
+[node name="OptPostura" type="OptionButton" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/RowPostura"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChkChuva" type="CheckButton" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox"]
+layout_mode = 2
+text = "Ativar Chuva (35% falha de pólvora nos Arcabuzeiros)"
+
+[node name="GridTestes" type="GridContainer" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="BtnAtacarDistancia" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Ataque à Distância da Classe"
+
+[node name="BtnArcabuzInimigo" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Simular Tiro de Arcabuz"
+
+[node name="BtnDividirGrupo" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Dividir Grupo (A/B + Campanha)"
+
+[node name="BtnGanharXP" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Evoluir (+140 XP / Espírito)"
+
+[node name="BtnMochila" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Testar Mochila / Loadout"
+
+[node name="BtnEstresseTrauma" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Testar Trauma + Cicatriz"
+
+[node name="BtnDiaDescanso" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Descanso 1 Dia na Aldeia"
+
+[node name="BtnIAFogoCruzado" type="Button" parent="RootMargin/VBox/Split/ColEsq/PainelAcoes/VBox/GridTestes"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Simular IA + Fogo Cruzado"
+
+[node name="ColDir" type="VBoxContainer" parent="RootMargin/VBox/Split"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="PainelCamadas" type="PanelContainer" parent="RootMargin/VBox/Split/ColDir"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="RootMargin/VBox/Split/ColDir/PainelCamadas"]
+layout_mode = 2
+
+[node name="LblCamadas" type="Label" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox"]
+layout_mode = 2
+text = "Preview CamadasYSortCopa: Copa fica transparente e Silhueta nunca some"
+
+[node name="DemoCamadas" type="ColorRect" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+color = Color(0.11, 0.17, 0.13, 1)
+
+[node name="GuerreiroDemo" type="Node2D" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox/DemoCamadas"]
+position = Vector2(90, 95)
+
+[node name="Corpo" type="Polygon2D" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox/DemoCamadas/GuerreiroDemo"]
+color = Color(0.88, 0.64, 0.36, 1)
+polygon = PackedVector2Array(-10, -24, 10, -24, 10, 14, -10, 14)
+
+[node name="CopaArvoreDemo" type="Node2D" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox/DemoCamadas"]
+z_index = 10
+position = Vector2(215, 86)
+
+[node name="Folhagem" type="Polygon2D" parent="RootMargin/VBox/Split/ColDir/PainelCamadas/VBox/DemoCamadas/CopaArvoreDemo"]
+color = Color(0.12, 0.38, 0.18, 0.96)
+polygon = PackedVector2Array(-72, -18, -38, -56, 36, -58, 76, -12, 58, 42, -52, 42)
+
+[node name="PainelLog" type="PanelContainer" parent="RootMargin/VBox/Split/ColDir"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="RootMargin/VBox/Split/ColDir/PainelLog"]
+layout_mode = 2
+
+[node name="LblLog" type="Label" parent="RootMargin/VBox/Split/ColDir/PainelLog/VBox"]
+layout_mode = 2
+text = "Registro de Simulação em Tempo Real:"
+
+[node name="RtlLog" type="RichTextLabel" parent="RootMargin/VBox/Split/ColDir/PainelLog/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
+text = ""

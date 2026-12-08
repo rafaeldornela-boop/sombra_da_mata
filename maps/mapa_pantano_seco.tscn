@@ -1,0 +1,159 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://maps/mapa_bioma_base.gd" id="1_base"]
+
+[sub_resource type="RectangleShape2D" id="Shape_Obs"]
+size = Vector2(72, 56)
+
+[sub_resource type="CircleShape2D" id="Shape_Mata"]
+radius = 86.0
+
+[sub_resource type="CircleShape2D" id="Shape_Obj"]
+radius = 52.0
+
+[node name="MapaPantanoSeco" type="Node2D"]
+script = ExtResource("1_base")
+mapa_id = "mapa_pantano_seco"
+titulo_mapa = "Pântano Seco — Território do Corpo-Seco"
+bioma_id = "pantano_seco"
+tileset_path = "res://assets/tilesets/tileset_pantano_seco.tres"
+cor_noite = Color(0.52, 0.56, 0.50, 1)
+cor_chao_fallback = Color(0.18, 0.17, 0.13, 1)
+musica_chave = "combate"
+ambiente_chave = "mata_noturna"
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+
+[node name="Chao" type="TileMapLayer" parent="NavigationRegion2D"]
+z_index = -10
+
+[node name="Obstaculos" type="Node2D" parent="."]
+
+[node name="Obs1" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(760, 620)
+metadata/prop_png = "tronco_caido.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Tronco Morto"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs1"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs2" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1180, 820)
+metadata/prop_png = "ponte_tronco.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Ponte Afundada"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs2"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs3" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1520, 520)
+metadata/prop_png = "rocha_musgo.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Lamaçal Petrificado"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs3"]
+shape = SubResource("Shape_Obs")
+
+[node name="Obs4" type="StaticBody2D" parent="Obstaculos"]
+position = Vector2(1840, 920)
+metadata/prop_png = "tronco_caido.png"
+metadata/prop_scale = 0.55
+metadata/rotulo = "Raízes Secas"
+
+[node name="Col" type="CollisionShape2D" parent="Obstaculos/Obs4"]
+shape = SubResource("Shape_Obs")
+
+[node name="ZonasMataDensa" type="Node2D" parent="."]
+
+[node name="Mata1" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(580, 880)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata1"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata2" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(960, 680)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata2"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata3" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1380, 980)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata3"]
+shape = SubResource("Shape_Mata")
+
+[node name="Mata4" type="Area2D" parent="ZonasMataDensa"]
+position = Vector2(1760, 560)
+metadata/prop_png = "moita_mata_densa.png"
+
+[node name="Col" type="CollisionShape2D" parent="ZonasMataDensa/Mata4"]
+shape = SubResource("Shape_Mata")
+
+[node name="Objetivos" type="Node2D" parent="."]
+
+[node name="Obj1" type="Area2D" parent="Objetivos"]
+position = Vector2(1280, 460)
+metadata/objetivo_id = "queimar_ninho_oeste"
+metadata/prop_png = "fogueira_ritual.png"
+metadata/rotulo = "Purificar Raiz Seca"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj1"]
+shape = SubResource("Shape_Obj")
+
+[node name="Obj2" type="Area2D" parent="Objetivos"]
+position = Vector2(1980, 720)
+metadata/objetivo_id = "eliminar_corpo_seco"
+metadata/prop_png = "cogumelos_brilhantes.png"
+metadata/rotulo = "Toca do Corpo-Seco"
+
+[node name="Col" type="CollisionShape2D" parent="Objetivos/Obj2"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontosTocaia" type="Node2D" parent="."]
+
+[node name="Tocaia1" type="Area2D" parent="PontosTocaia"]
+position = Vector2(980, 300)
+
+[node name="Col" type="CollisionShape2D" parent="PontosTocaia/Tocaia1"]
+shape = SubResource("Shape_Obj")
+
+[node name="PontoExtracao" type="Area2D" parent="."]
+position = Vector2(210, 1020)
+
+[node name="Col" type="CollisionShape2D" parent="PontoExtracao"]
+shape = SubResource("Shape_Mata")
+
+[node name="SpawnsInimigos" type="Node2D" parent="."]
+
+[node name="SpawnInimigo1" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1080, 640)
+metadata/tipo_inimigo = "corpo_seco"
+metadata/patrulha_dx = 0
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo2" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1860, 720)
+metadata/tipo_inimigo = "corpo_seco"
+metadata/patrulha_dx = 0
+metadata/patrulha_dy = 0
+
+[node name="SpawnInimigo3" type="Marker2D" parent="SpawnsInimigos"]
+position = Vector2(1580, 1120)
+metadata/tipo_inimigo = "boitata"
+metadata/patrulha_dx = 260
+metadata/patrulha_dy = -120
+
+[node name="SpawnEsquadrao" type="Marker2D" parent="."]
+position = Vector2(240, 780)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.52, 0.56, 0.50, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(0.85, 0.85)

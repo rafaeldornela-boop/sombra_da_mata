@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/overlay_tutorial_tatico.gd" id="1_tut"]
+
+[node name="OverlayTutorialTatico" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_tut")
+
+[node name="PanelTutorial" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -310.0
+offset_top = 18.0
+offset_right = 310.0
+offset_bottom = 166.0
+grow_horizontal = 2
+
+[node name="Margin" type="MarginContainer" parent="PanelTutorial"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="PanelTutorial/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="PanelTutorial/Margin/VBox"]
+layout_mode = 2
+
+[node name="LblTitulo" type="Label" parent="PanelTutorial/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+modulate = Color(1.0, 0.86, 0.45, 1)
+text = "1/6 — Tutorial"
+
+[node name="LblTexto" type="Label" parent="PanelTutorial/Margin/VBox"]
+layout_mode = 2
+text = "Instrução tática..."
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="PanelTutorial/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="BtnPular" type="Button" parent="PanelTutorial/Margin/VBox/Footer"]
+layout_mode = 2
+text = "Pular Tutorial"
+
+[node name="BtnProximo" type="Button" parent="PanelTutorial/Margin/VBox/Footer"]
+layout_mode = 2
+text = "Próxima Dica"

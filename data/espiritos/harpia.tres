@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EspiritoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/espirito_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Harpia"
+bonus_passivo = "Aumenta alcance de ataque e revela patrulhas."
+habilidade_ativa = "Isca Sonora"
+tempo_recarga = 5.0
+reducao_visibilidade = 0.0

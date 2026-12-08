@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ClasseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/classe_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+nome = "Batedor"
+papel = "Reconhecimento e Armadilhas"
+vida_max = 100.0
+dano_base = 16.0
+alcance_ataque = 255.0
+cadencia_ataque = 1.55
+silencioso = true
+cor_identificacao = Color(0.62, 0.88, 0.36, 1)

@@ -1,0 +1,76 @@
+{
+  "versao": "1.0",
+  "mapas": {
+    "mapa_margem_rio": {
+      "nome": "Margem do Rio — Acampamento Bandeirante",
+      "bioma": "margem_rio",
+      "cena": "res://maps/mapa_margem_rio.tscn",
+      "tileset": "res://assets/tilesets/tileset_margem_rio.tres",
+      "musica": "combate",
+      "ambiente": "chuva",
+      "descricao": "Acampamento colonial à beira do rio com barris de pólvora, gaiola de cativos, canhão de bronze e rota de extração por canoa."
+    },
+    "mapa_ruinas_serra": {
+      "nome": "Planalto das Ruínas — Território do Curupira",
+      "bioma": "ruinas_serra",
+      "cena": "res://maps/mapa_ruinas_serra.tscn",
+      "tileset": "res://assets/tilesets/tileset_ruinas_serra.tres",
+      "musica": "combate",
+      "ambiente": "mata_noturna",
+      "descricao": "Lajes ancestrais com petróglifos, ervas raras, mata densa elevada e trilhas traiçoeiras vigiadas pelo Curupira."
+    },
+    "mapa_pantano_seco": {
+      "nome": "Pântano Seco — Emboscada do Corpo-Seco",
+      "bioma": "pantano_seco",
+      "cena": "res://maps/mapa_pantano_seco.tscn",
+      "tileset": "res://assets/tilesets/tileset_pantano_seco.tres",
+      "musica": "combate",
+      "ambiente": "mata_noturna",
+      "descricao": "Lama estéril, pontes afundadas e troncos mortos onde o Corpo-Seco espreita o último guerreiro da fila."
+    },
+    "mapa_charco_fogo": {
+      "nome": "Charco em Chamas — Fogo Cruzado do Boitatá",
+      "bioma": "charco_fogo",
+      "cena": "res://maps/mapa_charco_fogo.tscn",
+      "tileset": "res://assets/tilesets/tileset_charco_fogo.tres",
+      "musica": "combate",
+      "ambiente": "mata_noturna",
+      "descricao": "Arena de três facções: coluna de arcabuzeiros e couraceiros acampada ao lado do território incandescente do Boitatá."
+    },
+    "mapa_covil_mapinguari": {
+      "nome": "Cavernas da Serra — Covil do Mapinguari",
+      "bioma": "ruinas_serra",
+      "cena": "res://maps/mapa_covil_mapinguari.tscn",
+      "tileset": "res://assets/tilesets/tileset_ruinas_serra.tres",
+      "musica": "combate",
+      "ambiente": "mata_noturna",
+      "descricao": "Anfiteatro rochoso com pilares de cobertura para flanquear a couraça frontal do Chefe Mapinguari."
+    },
+    "mapa_forte_colonial": {
+      "nome": "Forte Colonial e Cais das Caravelas",
+      "bioma": "forte_colonial",
+      "cena": "res://maps/mapa_forte_colonial.tscn",
+      "tileset": "res://assets/tilesets/tileset_forte_colonial.tres",
+      "musica": "combate",
+      "ambiente": "chuva",
+      "descricao": "Bastião costeiro de pedra com baterias de canhões, pátio fortificado e paiol de pólvora no cais para a incursão final."
+    }
+  },
+  "mapa_por_missao": {
+    "m01_sabotagem_polvora": "res://maps/mapa_margem_rio.tscn",
+    "m02_alianca_cachoeiras": "res://maps/mapa_tatico_01.tscn",
+    "m03_ervas_ruinas": "res://maps/mapa_ruinas_serra.tscn",
+    "m04_rastros_curupira": "res://maps/mapa_ruinas_serra.tscn",
+    "m05_ponte_ilha": "res://maps/mapa_margem_rio.tscn",
+    "m06_fogo_cruzado_boitata": "res://maps/mapa_charco_fogo.tscn",
+    "m07_emboscada_foz": "res://maps/mapa_margem_rio.tscn",
+    "m08_defesa_litoral_sul": "res://maps/mapa_tatico_01.tscn",
+    "m09_pantano_corpo_seco": "res://maps/mapa_pantano_seco.tscn",
+    "m10_bloqueio_bandeira_norte": "res://maps/mapa_tatico_01.tscn",
+    "m11_resgate_gaiolas": "res://maps/mapa_margem_rio.tscn",
+    "m12_ritual_samauma": "res://maps/mapa_ruinas_serra.tscn",
+    "m13_covil_mapinguari": "res://maps/mapa_covil_mapinguari.tscn",
+    "m14_assalto_forte": "res://maps/mapa_forte_colonial.tscn",
+    "m15_fogo_nas_caravelas": "res://maps/mapa_forte_colonial.tscn"
+  }
+}

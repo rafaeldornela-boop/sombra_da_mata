@@ -1,0 +1,129 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dev_sandbox/galeria_kit_ui.gd" id="1_gal"]
+
+[node name="GaleriaKitUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gal")
+
+[node name="Fundo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.07, 1.0)
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="TopBar" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="VBox/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LblTitulo" type="Label" parent="VBox/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SOMBRA DA MATA — Vitrine do Kit de UI (StyleBoxTexture + NinePatchRect)"
+vertical_alignment = 1
+
+[node name="BtnMenu" type="Button" parent="VBox/TopBar/HBox"]
+layout_mode = 2
+text = "Testar Menu Principal"
+
+[node name="BtnAldeia" type="Button" parent="VBox/TopBar/HBox"]
+layout_mode = 2
+text = "Testar Hub da Aldeia"
+
+[node name="Conteudo" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ColEsq" type="VBoxContainer" parent="VBox/Conteudo"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PainelIcones" type="PanelContainer" parent="VBox/Conteudo/ColEsq"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Conteudo/ColEsq/PainelIcones"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Lbl" type="Label" parent="VBox/Conteudo/ColEsq/PainelIcones/VBox"]
+layout_mode = 2
+text = "12 Ícones da Aldeia (assets/sprites/ui/icones_aldeia/)"
+
+[node name="GridIcones" type="GridContainer" parent="VBox/Conteudo/ColEsq/PainelIcones/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="ColDir" type="VBoxContainer" parent="VBox/Conteudo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="PainelBarras" type="PanelContainer" parent="VBox/Conteudo/ColDir"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Conteudo/ColDir/PainelBarras"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LblA" type="Label" parent="VBox/Conteudo/ColDir/PainelBarras/VBox"]
+layout_mode = 2
+text = "Relógio: Avanço Colonial (9-slice ProgressBar)"
+
+[node name="BarraAvanco" type="ProgressBar" parent="VBox/Conteudo/ColDir/PainelBarras/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+value = 60.0
+
+[node name="LblF" type="Label" parent="VBox/Conteudo/ColDir/PainelBarras/VBox"]
+layout_mode = 2
+text = "Relógio: Fúria da Mata (9-slice ProgressBar)"
+
+[node name="BarraFuria" type="ProgressBar" parent="VBox/Conteudo/ColDir/PainelBarras/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+value = 35.0
+
+[node name="PainelRetratos" type="PanelContainer" parent="VBox/Conteudo/ColDir"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Conteudo/ColDir/PainelRetratos"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LblR" type="Label" parent="VBox/Conteudo/ColDir/PainelRetratos/VBox"]
+layout_mode = 2
+text = "Moldura de Retrato 1:1 (NinePatchRect madeira/pedra)"
+
+[node name="RetratosRow" type="HBoxContainer" parent="VBox/Conteudo/ColDir/PainelRetratos/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
