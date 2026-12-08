@@ -4,16 +4,20 @@
 ;
 ; Format:
 ;   [section] ; section goes between []
-;   param=value ; assign values to params
+;   param=value ; assign values to parameters
 
 config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
 config/name="Sombra da Mata"
 config/description="Tático em tempo real com pausa tática + camada estratégica de Aldeia e Geoscape no Brasil do século XVI."
 run/main_scene="res://scenes/menu/menu_principal.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 config/windows_native_icon="res://icon.ico"
 
