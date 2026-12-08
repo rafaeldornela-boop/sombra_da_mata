@@ -17,6 +17,10 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	UIThemeManager.aplicar_tema(self)
+	UIThemeManager.aplicar_fonte_titulo(lbl_missao_titulo, 22)
+	UIThemeManager.aplicar_fonte_titulo(lbl_contador, 17)
+	UIThemeManager.aplicar_fonte_titulo(lbl_equip_titulo, 17)
+	UIThemeManager.aplicar_estilo_botao_destaque(btn_lancar)
 	LoadoutManager.limpar_mochila()
 
 	btn_voltar.pressed.connect(_on_voltar_pressed)
@@ -30,7 +34,7 @@ func _ready() -> void:
 
 func _preencher_cabecalho() -> void:
 	var m: Dictionary = MissionBridge.missao_atual
-	var titulo: String = String(m.get("titulo", "Incursão Tática na Mata"))
+	var titulo: String = String(m.get("titulo", "Travessia Tática na Mata"))
 	var bioma: String = String(m.get("bioma", "mata_densa"))
 	var clima: String = String(m.get("clima", CampaignState.estacao_atual))
 	var mission_id: String = MissionBridge.missao_atual_id if MissionBridge.missao_atual_id != "" else String(m.get("id", "m01_sabotagem_polvora"))
@@ -38,9 +42,9 @@ func _preencher_cabecalho() -> void:
 	var reforco: int = int(prog.get("nivel_reforco", 0))
 	var mapa_alvo: String = MissionBridge.resolver_cena_mapa(mission_id, bioma, String(m.get("cena_tatica", "")))
 
-	lbl_missao_titulo.text = "PREPARAÇÃO — %s" % titulo.to_upper()
+	lbl_missao_titulo.text = "PREPARAÇÃO DA TRAVESSIA — %s" % titulo.to_upper()
 	var clima_txt: String = "Chuva (Pólvora falha +35%)" if clima == "chuva" else "Seca (Visibilidade alta)"
-	var pers_txt: String = " | Persistência: Reforço Inimigo +%d" % reforco if reforco > 0 else " | Primeira Incursão"
+	var pers_txt: String = " | Persistência: Reforço Inimigo +%d" % reforco if reforco > 0 else " | Primeira Travessia"
 	lbl_missao_meta.text = "Bioma: %s  |  Clima: %s%s  |  Mapa: %s" % [bioma, clima_txt, pers_txt, mapa_alvo.get_file()]
 
 
@@ -95,7 +99,7 @@ func _construir_lista_guerreiros() -> void:
 
 		var retrato_path: String = String(g.get("retrato", ""))
 		var ret_tex: Texture2D = load(retrato_path) as Texture2D if ResourceLoader.exists(retrato_path) else null
-		row.add_child(UIThemeManager.criar_moldura_retrato(ret_tex, 56.0))
+		row.add_child(UIThemeManager.criar_moldura_retrato(ret_tex, 76.0))
 
 		var stats: Dictionary = ProgressaoManager.calcular_atributos_totais(g)
 		var arma_m: Dictionary = CombateRegras.obter_arma(String(stats.get("arma_melee", "")))
@@ -107,6 +111,7 @@ func _construir_lista_guerreiros() -> void:
 
 		var info: Label = Label.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var extras: PackedStringArray = PackedStringArray()
 		if String(g.get("ferimento", "saudavel")) != "saudavel":
 			extras.append("Ferido(%s, %dd)" % [String(g.get("ferimento", "")), int(g.get("dias_recuperacao", 0))])
@@ -116,12 +121,12 @@ func _construir_lista_guerreiros() -> void:
 			extras.append("Cicatrizes: " + ", ".join(cic_arr))
 		var extra_linha: String = ("\n" + " | ".join(extras)) if not extras.is_empty() else ""
 
-		info.text = "%s (%s · Nv.%d · %d XP)  [Esq.%s]\nHP %d/%d | Estresse %d%% (%s) | Fadiga %d%% (%s)\nArmas: %s + %s%s" % [
+		info.text = "%s (%s · Nv.%d · %d XP)  [%s]\nVitalidade %d/%d | Abalo Espiritual %d%% (%s) | Cansaço %d%% (%s)\nArmas: %s + %s%s" % [
 			String(g["nome"]),
-			String(g["classe"]).capitalize(),
+			UIThemeManager.nome_classe(String(g["classe"])),
 			int(g.get("nivel", 1)),
 			int(g.get("xp", 0)),
-			String(g.get("esquadrao_campanha", "A")),
+			UIThemeManager.nome_bando(String(g.get("esquadrao_campanha", "A"))),
 			int(g.get("hp", 100)),
 			int(g.get("hp_max", 100)),
 			int(g.get("estresse", 0)),
@@ -167,7 +172,7 @@ func _construir_lista_consumiveis() -> void:
 
 	var slots_max: int = LoadoutManager.calcular_slots_max(_obter_esquadrao_selecionado_dicts())
 	var slots_usados: int = LoadoutManager.calcular_slots_usados()
-	lbl_equip_titulo.text = "Mochila da Incursão (%d / %d slots)" % [slots_usados, slots_max]
+	lbl_equip_titulo.text = "Aió (Bornal) da Travessia (%d / %d slots)" % [slots_usados, slots_max]
 
 	var chaves: Array = LoadoutManager.catalogo_itens.keys()
 	chaves.sort()
@@ -245,7 +250,7 @@ func _on_guerreiro_toggled(ativado: bool, gid: String, chk: CheckBox) -> void:
 	if ativado:
 		if ids_selecionados.size() >= CampaignState.limite_esquadrao:
 			chk.set_pressed_no_signal(false)
-			lbl_aviso.text = "Limite atual do esquadrão: %d guerreiros." % CampaignState.limite_esquadrao
+			lbl_aviso.text = "Limite atual do Bando: %d guerreiros." % CampaignState.limite_esquadrao
 			return
 		if not ids_selecionados.has(gid):
 			ids_selecionados.append(gid)
@@ -265,10 +270,10 @@ func _on_espirito_changed(index: int, gid: String, opt: OptionButton, ic_esp: Te
 
 
 func _atualizar_status_botao() -> void:
-	lbl_contador.text = "Esquadrão Selecionado (%d / %d)" % [ids_selecionados.size(), CampaignState.limite_esquadrao]
+	lbl_contador.text = "Bando Selecionado (%d / %d)" % [ids_selecionados.size(), CampaignState.limite_esquadrao]
 	btn_lancar.disabled = ids_selecionados.is_empty()
 	if ids_selecionados.is_empty():
-		lbl_aviso.text = "Selecione ao menos 1 guerreiro para iniciar a incursão."
+		lbl_aviso.text = "Selecione ao menos 1 guerreiro para iniciar a Travessia."
 	else:
 		lbl_aviso.text = ""
 

@@ -51,6 +51,7 @@ var furia_da_mata: int = 1
 var dilema_pendente_geoscape: bool = false
 var desfecho_campanha: String = ""
 var esquadrao_ativo_campanha: String = "A"
+var modo_dev_desbloqueio: bool = false
 
 # Pesquisas, aliancas e persistencia de missoes
 var pesquisas: Dictionary = {}
@@ -58,7 +59,13 @@ var pesquisas_concluidas: Array[String] = []
 var aliancas: Dictionary = {}
 var aliancas_tribais: Dictionary = {
 	"tribo_cachoeiras": false,
-	"tribo_ilha": true,
+	"tribo_ilha": false,
+	"tribo_sul": false,
+	"tribo_norte": false,
+}
+var tribos_descobertas: Dictionary = {
+	"tribo_cachoeiras": false,
+	"tribo_ilha": false,
 	"tribo_sul": false,
 	"tribo_norte": false,
 }
@@ -222,33 +229,39 @@ func iniciar_nova_campanha() -> void:
 
 	aliancas = {
 		"tribo_cachoeiras": {
-			"nome": "Tribo das Cachoeiras",
+			"nome": "Povo das Cachoeiras",
 			"status": "Neutra",
-			"bonus": "+Resistência a venenos e recrutas Arqueiros",
+			"bonus": "+Resistência a venenos e recrutas Flecheiros",
 			"custo_harmonia": 12
 		},
 		"tribo_ilha": {
-			"nome": "Tribo da Ilha Fluvial",
-			"status": "Aliada",
+			"nome": "Povo da Ilha",
+			"status": "Neutra",
 			"bonus": "+4 Mantimentos por ciclo e extração rápida por canoa",
 			"custo_harmonia": 12
 		},
 		"tribo_sul": {
-			"nome": "Tribo do Litoral Sul",
+			"nome": "Povo do Litoral Sul",
 			"status": "Neutra",
-			"bonus": "Alerta antecipado de Caravelas e reforços Lanceiros",
+			"bonus": "Alerta antecipado de Caravelas e reforços Guarinis",
 			"custo_harmonia": 15
 		},
 		"tribo_norte": {
-			"nome": "Tribo das Serras do Norte",
+			"nome": "Povo do Norte",
 			"status": "Neutra",
-			"bonus": "+Bônus de armadilhas e recrutas Batedores",
+			"bonus": "+Bônus de armadilhas e recrutas Mateiros",
 			"custo_harmonia": 15
 		},
 	}
 	aliancas_tribais = {
 		"tribo_cachoeiras": false,
-		"tribo_ilha": true,
+		"tribo_ilha": false,
+		"tribo_sul": false,
+		"tribo_norte": false,
+	}
+	tribos_descobertas = {
+		"tribo_cachoeiras": false,
+		"tribo_ilha": false,
 		"tribo_sul": false,
 		"tribo_norte": false,
 	}
@@ -433,7 +446,7 @@ func descansar_dia_aldeia() -> void:
 	if bool(aliancas_tribais.get("tribo_ilha", false)):
 		adicionar_recursos(2, 0, 0, 0)
 	roster_changed.emit()
-	state_message.emit("Dia %d: Guerreiros descansaram na Aldeia (fadiga, ferimentos e estresse reduzidos)." % dia_atual)
+	state_message.emit("Dia %d: Guerreiros descansaram na Aldeia (Cansaço, ferimentos e Abalo Espiritual reduzidos)." % dia_atual)
 
 
 func has_any_trauma() -> bool:
@@ -478,10 +491,51 @@ func registrar_progresso_parcial(mission_id: String, objetivos_feitos: Array[Str
 	state_changed.emit()
 
 
+func estrutura_desbloqueada(zone_id: String) -> bool:
+	if modo_dev_desbloqueio:
+		return true
+	var concluidas: int = missoes_concluidas.size()
+	match zone_id:
+		"conselho", "canoa":
+			return true
+		"ervas", "oficina":
+			return concluidas >= 1
+		"paje":
+			return concluidas >= 2
+		"treino":
+			return concluidas >= 3
+	return true
+
+
+func relogio_furia_visivel() -> bool:
+	return modo_dev_desbloqueio or estrutura_desbloqueada("paje")
+
+
+func desbloquear_tribo_por_missao(mission_id: String) -> String:
+	var tribo_id: String = ""
+	if mission_id == "m02_alianca_cachoeiras":
+		tribo_id = "tribo_cachoeiras"
+	elif mission_id == "m05_ponte_ilha":
+		tribo_id = "tribo_ilha"
+	elif mission_id == "m08_defesa_litoral_sul":
+		tribo_id = "tribo_sul"
+	elif mission_id == "m10_bloqueio_bandeira_norte" or mission_id == "m11_resgate_gaiolas":
+		tribo_id = "tribo_norte"
+
+	if tribo_id != "" and not bool(tribos_descobertas.get(tribo_id, false)):
+		tribos_descobertas[tribo_id] = true
+		alliances_changed.emit()
+		var nome_t: String = UIThemeManager.nome_tribo(tribo_id)
+		state_message.emit("%s respondeu ao chamado e agora pode firmar aliança na Fogueira do Conselho!" % nome_t)
+		return tribo_id
+	return ""
+
+
 func marcar_missao_concluida(mission_id: String) -> void:
 	if mission_id != "" and not missoes_concluidas.has(mission_id):
 		missoes_concluidas.append(mission_id)
 	progresso_missoes.erase(mission_id)
+	desbloquear_tribo_por_missao(mission_id)
 	mission_progress_updated.emit(mission_id)
 	state_changed.emit()
 
@@ -636,14 +690,14 @@ func selar_alianca(tribo_id: String) -> bool:
 
 func expandir_esquadrao() -> bool:
 	if limite_esquadrao >= 5:
-		state_message.emit("Esquadrão já está na capacidade máxima (5 guerreiros).")
+		state_message.emit("Bando já está na capacidade máxima (5 guerreiros).")
 		return false
 	if not gastar_recursos(8, 0, 0, 12):
 		return false
 	limite_esquadrao = 5
 	state_changed.emit()
 	resources_changed.emit()
-	state_message.emit("Conselho aprovado! Capacidade de incursão aumentada para 5 guerreiros.")
+	state_message.emit("Conselho aprovado! Capacidade da Travessia aumentada para 5 guerreiros.")
 	return true
 
 
@@ -674,7 +728,7 @@ func recrutar_rito_passagem(classe_forcada: String = "") -> bool:
 	elenco.append(novo)
 	_sincronizar_esquadroes_tatica()
 	roster_changed.emit()
-	state_message.emit("Rito de Passagem: %s (%s) juntou-se à aldeia!" % [String(novo["nome"]), cls_escolhida.capitalize()])
+	state_message.emit("Rito de Consagração: %s (%s) juntou-se à aldeia!" % [String(novo["nome"]), UIThemeManager.nome_classe(cls_escolhida)])
 	return true
 
 
@@ -698,7 +752,7 @@ func alternar_ativo_esquadrao(idx: int) -> void:
 			if bool(item.get("ativo_esquadrao", false)) and bool(item.get("vivo", true)):
 				count_ativos += 1
 		if count_ativos >= limite_esquadrao:
-			state_message.emit("Esquadrão cheio (%d/%d). Coloque alguém na reserva antes." % [count_ativos, limite_esquadrao])
+			state_message.emit("Bando cheio (%d/%d). Coloque alguém na reserva antes." % [count_ativos, limite_esquadrao])
 			return
 		g["ativo_esquadrao"] = true
 	roster_changed.emit()
@@ -715,9 +769,9 @@ func mover_guerreiro_esquadrao(guerreiro_id: String, chave_esq: String) -> bool:
 		g["esquadrao_campanha"] = chave_esq
 		g["ativo_esquadrao"] = (chave_esq == esquadrao_ativo_campanha)
 		roster_changed.emit()
-		state_message.emit("%s alocado ao Esquadrão %s." % [String(g.get("nome", "")), chave_esq])
+		state_message.emit("%s alocado ao %s." % [String(g.get("nome", "")), UIThemeManager.nome_bando(chave_esq)])
 	else:
-		state_message.emit("Esquadrão %s já está cheio (máximo 5)." % chave_esq)
+		state_message.emit("%s já está cheio (máximo 5)." % UIThemeManager.nome_bando(chave_esq))
 	return ok
 
 
@@ -732,7 +786,7 @@ func definir_esquadrao_ativo(chave_esq: String) -> void:
 		if pertence:
 			selecionados += 1
 	roster_changed.emit()
-	state_message.emit("Esquadrão %s selecionado como ativo para a próxima incursão." % chave_esq)
+	state_message.emit("%s selecionado como ativo para a próxima Travessia." % UIThemeManager.nome_bando(chave_esq))
 
 
 func aplicar_estado_pos_missao_guerreiro(guerreiro_id: String, vida_final: int, estresse_final: int, morreu: bool, novo_trauma: String = "") -> void:
@@ -785,6 +839,7 @@ func salvar_campanha() -> bool:
 		"pesquisas_concluidas": pesquisas_concluidas,
 		"aliancas": aliancas,
 		"aliancas_tribais": aliancas_tribais,
+		"tribos_descobertas": tribos_descobertas,
 		"missoes_concluidas": missoes_concluidas,
 		"progresso_missoes": progresso_missoes,
 		"inventario": inventario,
@@ -836,6 +891,15 @@ func carregar_campanha() -> bool:
 		aliancas = d["aliancas"] as Dictionary
 	if d.get("aliancas_tribais") is Dictionary:
 		aliancas_tribais = d["aliancas_tribais"] as Dictionary
+	if d.get("tribos_descobertas") is Dictionary:
+		tribos_descobertas = d["tribos_descobertas"] as Dictionary
+	else:
+		tribos_descobertas = {
+			"tribo_cachoeiras": false,
+			"tribo_ilha": false,
+			"tribo_sul": false,
+			"tribo_norte": false,
+		}
 
 	missoes_concluidas.clear()
 	for m: Variant in (d.get("missoes_concluidas", []) as Array):

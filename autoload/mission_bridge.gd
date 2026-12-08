@@ -258,7 +258,7 @@ func concluir_missao(
 
 	ultimo_relatorio = {
 		"mission_id": mission_id,
-		"titulo": String(missao_atual.get("titulo", "Incursão na Mata")),
+		"titulo": String(missao_atual.get("titulo", "Travessia na Mata")),
 		"desfecho": desfecho,
 		"objetivos_feitos": objetivos_feitos.duplicate(),
 		"baixas": baixas,

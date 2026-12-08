@@ -35,7 +35,7 @@ show_percentage = false
 
 [node name="LblEstresse" type="Label" parent="TopBar/HBox"]
 layout_mode = 2
-text = "Desequilibrio:"
+text = "Abalo Espiritual:"
 
 [node name="BarEstresse" type="ProgressBar" parent="TopBar/HBox"]
 custom_minimum_size = Vector2(105, 18)
@@ -50,7 +50,7 @@ text = "Ervas: 4"
 [node name="LblObjetivo" type="Label" parent="TopBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "OBJETIVO: Sabote os Barris de Polvora e volte a Canoa! ([E] na Tocaia descansa)"
+text = "OBJETIVO: Sabote os Barris de Pólvora e volte à Canoa! ([E] na Tocaia descansa)"
 
 [node name="BottomPanel" type="PanelContainer" parent="."]
 anchors_preset = 12
@@ -82,7 +82,7 @@ stretch_mode = 5
 
 [node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro/VBox"]
 layout_mode = 2
-text = "Lanceiro"
+text = "Guarini"
 horizontal_alignment = 1
 
 [node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardLanceiro/VBox"]
@@ -107,7 +107,7 @@ stretch_mode = 5
 
 [node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro/VBox"]
 layout_mode = 2
-text = "Arqueiro"
+text = "Flecheiro"
 horizontal_alignment = 1
 
 [node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardArqueiro/VBox"]
@@ -132,7 +132,7 @@ stretch_mode = 5
 
 [node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro/VBox"]
 layout_mode = 2
-text = "Curandeiro"
+text = "Raizeiro"
 horizontal_alignment = 1
 
 [node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardCurandeiro/VBox"]
@@ -157,7 +157,7 @@ stretch_mode = 5
 
 [node name="LblName" type="Label" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje/VBox"]
 layout_mode = 2
-text = "Paje"
+text = "Pajé"
 horizontal_alignment = 1
 
 [node name="HpBar" type="ProgressBar" parent="BottomPanel/HBoxRoot/PortraitsBox/CardPaje/VBox"]
@@ -175,7 +175,7 @@ theme_override_constants/separation = 10
 
 [node name="LblLog" type="Label" parent="BottomPanel/HBoxRoot/VBoxRight"]
 layout_mode = 2
-text = "> Clique Direito: Mover | SHIFT: Furtivo/Corrida | ESPACO: Pausa Tatica | [E] Tocaia | WASD: Camera"
+text = "> Clique Direito: Mover | SHIFT: Furtivo/Corrida | ESPAÇO: Pausa Tática | [E] Tocaia | WASD: Câmera"
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="BottomPanel/HBoxRoot/VBoxRight"]
@@ -188,12 +188,12 @@ text = "[1] Isca Sonora (Harpia)"
 
 [node name="Btn2" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
 layout_mode = 2
-text = "[2] Constricao (Jiboia)"
+text = "[2] Constrição (Jiboia)"
 
 [node name="Btn3" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
 layout_mode = 2
-text = "[3] Curar Ervas (Curandeiro)"
+text = "[3] Curar Ervas (Raizeiro)"
 
 [node name="Btn4" type="Button" parent="BottomPanel/HBoxRoot/VBoxRight/Buttons"]
 layout_mode = 2
-text = "[4] Canto Ritual (Paje)"
+text = "[4] Canto Ritual (Pajé)"

@@ -24,18 +24,18 @@
     "chuva": {
       "nome": "Tempestade Tropical",
       "icone": "res://assets/sprites/ui/pinos/pino_clima_chuva.png",
-      "efeito": "Abafa passos (-30% raio de som) e reduz alcance de visao dos Arcabuzeiros; polvora umida aumenta recarga colonial."
+      "efeito": "Abafa passos (-30% raio de som) e reduz alcance de visão dos Arcabuzeiros; pólvora úmida aumenta recarga colonial."
     },
     "seca": {
-      "nome": "Estacao Seca",
+      "nome": "Estação Seca",
       "icone": "res://assets/sprites/ui/pinos/pino_clima_seca.png",
-      "efeito": "Folhas secas ampliam som (+20% raio de ruido), mas flechas de fogo e o Boitata causam queimadura prolongada."
+      "efeito": "Folhas secas ampliam som (+20% raio de ruído), mas flechas de fogo e o Boitatá causam queimadura prolongada."
     }
   },
   "biomas_taticos": [
     {
       "id": "mata_densa",
-      "nome": "Mata Atlantica Densa",
+      "nome": "Mata Atlântica Densa",
       "cena_padrao": "res://maps/mapa_tatico_01.tscn"
     },
     {
@@ -45,12 +45,12 @@
     },
     {
       "id": "ruinas_serra",
-      "nome": "Planalto das Ruinas e Serra",
+      "nome": "Planalto das Ruínas e Serra",
       "cena_padrao": "res://maps/mapa_ruinas_serra.tscn"
     },
     {
       "id": "pantano_seco",
-      "nome": "Pantano de Arvores Mortas",
+      "nome": "Pântano de Árvores Mortas",
       "cena_padrao": "res://maps/mapa_pantano_seco.tscn"
     },
     {
@@ -69,14 +69,14 @@
       "id": "m01_sabotagem_polvora",
       "ato": 1,
       "pin_id": "acampamento_oeste",
-      "titulo": "Chama na Margem Oeste",
+      "titulo": "Pólvora na Chuva",
       "categoria": "Sabotagem",
       "bioma": "margem_rio",
       "ameaca": "Baixo",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Infiltrar o posto avancado bandeirante, sabotar os barris de polvora e extrair pela canoa.",
+      "objetivo": "Infiltrar o posto avançado bandeirante, sabotar os barris de pólvora e extrair pela canoa.",
       "pre_requisitos": [],
       "recompensas": {
         "ervas": 4,
@@ -97,14 +97,14 @@
       "id": "m02_alianca_cachoeiras",
       "ato": 1,
       "pin_id": "tribo_cachoeiras",
-      "titulo": "Pacto das Aguas Altas",
+      "titulo": "Pacto das Águas Altas",
       "categoria": "Diplomacia / Defesa",
       "bioma": "mata_densa",
       "ameaca": "Baixo",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Interceptar batedores coloniais antes que descubram a trilha da Tribo das Cachoeiras.",
+      "objetivo": "Interceptar batedores coloniais antes que descubram a trilha do Povo das Cachoeiras.",
       "pre_requisitos": [
         "m01_sabotagem_polvora"
       ],
@@ -112,7 +112,7 @@
         "ervas": 3,
         "harmonia": 15,
         "recrutas": 1,
-        "bonus_tribo": "Recrutas Arqueiros e +15% resistencia a venenos"
+        "bonus_tribo": "Recrutas Flecheiros e +15% resistência a venenos"
       },
       "impacto_relogios": {
         "avanco_colonial": 0,
@@ -128,11 +128,11 @@
       "titulo": "Ecos de Pedra e Musgo",
       "categoria": "Pesquisa Ancestral & Coleta",
       "bioma": "ruinas_serra",
-      "ameaca": "Medio",
+      "ameaca": "Médio",
       "faccoes": [
         "folclore"
       ],
-      "objetivo": "Coletar 3 mudas raras e estudar inscricoes antigas sob vigilancia do Curupira.",
+      "objetivo": "Coletar 3 mudas raras e estudar inscrições antigas sob vigilância do Curupira.",
       "pre_requisitos": [
         "m01_sabotagem_polvora"
       ],
@@ -155,15 +155,15 @@
       "id": "m04_rastros_curupira",
       "ato": 1,
       "pin_id": "bosque_curupira",
-      "titulo": "Pes Invertidos na Neblina",
-      "categoria": "Encontro Folclorico",
+      "titulo": "Pés Invertidos na Neblina",
+      "categoria": "Encontro Folclórico",
       "bioma": "mata_densa",
-      "ameaca": "Medio",
+      "ameaca": "Médio",
       "faccoes": [
         "folclore",
         "portugueses"
       ],
-      "objetivo": "Sobreviver a emboscada do Curupira e atrai-lo contra uma patrulha de Arcabuzeiros.",
+      "objetivo": "Sobreviver à emboscada do Curupira e atraí-lo contra uma patrulha de Arcabuzeiros.",
       "pre_requisitos": [
         "m02_alianca_cachoeiras"
       ],
@@ -186,13 +186,13 @@
       "ato": 1,
       "pin_id": "tribo_ilha",
       "titulo": "Navegadores da Ilha Fluvial",
-      "categoria": "Resgate / Alianca",
+      "categoria": "Resgate / Aliança",
       "bioma": "margem_rio",
-      "ameaca": "Medio",
+      "ameaca": "Médio",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Libertar 2 pescadores capturados na margem e firmar alianca com a Tribo da Ilha.",
+      "objetivo": "Libertar 2 pescadores capturados na margem e abrir aliança com o Povo da Ilha.",
       "pre_requisitos": [
         "m01_sabotagem_polvora"
       ],
@@ -200,7 +200,7 @@
         "ervas": 3,
         "harmonia": 15,
         "recrutas": 1,
-        "bonus_tribo": "Extracao por canoa em 1 turno reduzido"
+        "bonus_tribo": "Extração por canoa em 1 turno reduzido"
       },
       "impacto_relogios": {
         "avanco_colonial": -1,
@@ -214,14 +214,14 @@
       "ato": 2,
       "pin_id": "boitata",
       "titulo": "Fogo Cruzado no Charco",
-      "categoria": "Ameaca Folclorica",
+      "categoria": "Ameaça Folclórica",
       "bioma": "charco_fogo",
       "ameaca": "Alto",
       "faccoes": [
         "portugueses",
         "folclore"
       ],
-      "objetivo": "Usar Isca Sonora para jogar a coluna de Couraceiros no caminho do Boitata e recuperar provisoes.",
+      "objetivo": "Usar Isca Sonora para jogar a coluna de Couraceiros no caminho do Boitatá e recuperar provisões.",
       "pre_requisitos": [
         "m03_ervas_ruinas",
         "m05_ponte_ilha"
@@ -247,11 +247,11 @@
       "titulo": "Tributo na Foz do Rio",
       "categoria": "Emboscada Fluvial",
       "bioma": "margem_rio",
-      "ameaca": "Medio",
+      "ameaca": "Médio",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Afundar 2 botes coloniais carregados de municao e polvora antes que cheguem ao acampamento.",
+      "objetivo": "Afundar 2 botes coloniais carregados de munição e pólvora antes que cheguem ao acampamento.",
       "pre_requisitos": [
         "m05_ponte_ilha"
       ],
@@ -274,13 +274,13 @@
       "ato": 2,
       "pin_id": "tribo_sul",
       "titulo": "Escudo do Litoral Sul",
-      "categoria": "Defesa de Tribo",
+      "categoria": "Defesa de Taba",
       "bioma": "mata_densa",
       "ameaca": "Alto",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Defender a Tribo do Litoral Sul contra uma Bandeira de Couraceiros e destruir o canhao de campanha.",
+      "objetivo": "Defender o Povo do Litoral Sul contra uma Bandeira de Couraceiros e destruir o canhão de campanha.",
       "pre_requisitos": [
         "m07_emboscada_foz"
       ],
@@ -288,7 +288,7 @@
         "ervas": 5,
         "harmonia": 25,
         "recrutas": 2,
-        "bonus_tribo": "Recrutas Lanceiros veteranos"
+        "bonus_tribo": "Recrutas Guarinis veteranos"
       },
       "impacto_relogios": {
         "avanco_colonial": -1,
@@ -301,14 +301,14 @@
       "id": "m09_pantano_corpo_seco",
       "ato": 2,
       "pin_id": "corpo_seco",
-      "titulo": "Raizes que Sangram",
-      "categoria": "Cacada & Botanica Rara",
+      "titulo": "Raízes que Sangram",
+      "categoria": "Caçada & Botânica Rara",
       "bioma": "pantano_seco",
       "ameaca": "Alto",
       "faccoes": [
         "folclore"
       ],
-      "objetivo": "Atravessar o pantano morto sem perder o ultimo da fila para o Corpo-Seco e purificar 2 altares com fogo.",
+      "objetivo": "Atravessar o pântano morto sem perder o último da fila para o Corpo-Seco e purificar 2 altares com fogo.",
       "pre_requisitos": [
         "m06_fogo_cruzado_boitata"
       ],
@@ -331,13 +331,13 @@
       "ato": 2,
       "pin_id": "bandeira_norte",
       "titulo": "Corte na Trilha Norte",
-      "categoria": "Interceptacao",
+      "categoria": "Interceptação",
       "bioma": "mata_densa",
       "ameaca": "Alto",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Eliminar o capitao bandeirante antes que ele mapeie a localizacao exata da Aldeia Principal.",
+      "objetivo": "Eliminar o capitão bandeirante antes que ele mapeie a localização exata da Aldeia Principal.",
       "pre_requisitos": [
         "m07_emboscada_foz"
       ],
@@ -359,14 +359,14 @@
       "id": "m11_resgate_gaiolas",
       "ato": 2,
       "pin_id": "acampamento_oeste",
-      "titulo": "Cativeiro na Palicada",
+      "titulo": "Cativeiro na Paliçada",
       "categoria": "Resgate de Prisioneiros",
       "bioma": "margem_rio",
       "ameaca": "Alto",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Retornar ao acampamento fortificado, arrombar 2 gaiolas de prisioneiros e escolta-los ate a canoa.",
+      "objetivo": "Retornar ao acampamento fortificado, arrombar 2 gaiolas de prisioneiros e escoltá-los até a canoa.",
       "pre_requisitos": [
         "m08_defesa_litoral_sul",
         "m10_bloqueio_bandeira_norte"
@@ -387,7 +387,7 @@
       "id": "m12_ritual_samauma",
       "ato": 3,
       "pin_id": "samauma",
-      "titulo": "O Canto da Samauma",
+      "titulo": "O Canto da Samaúma",
       "categoria": "Ritual Espiritual",
       "bioma": "mata_densa",
       "ameaca": "Alto",
@@ -395,7 +395,7 @@
         "portugueses",
         "folclore"
       ],
-      "objetivo": "Proteger o Paje durante 3 ciclos de ritual na Samauma gigante para apaziguar a Furia da Mata.",
+      "objetivo": "Proteger o Pajé durante 3 ciclos de ritual na Samaúma gigante para apaziguar a Fúria da Mata.",
       "pre_requisitos": [
         "m09_pantano_corpo_seco",
         "m11_resgate_gaiolas"
@@ -419,7 +419,7 @@
       "ato": 3,
       "pin_id": "serra_mapinguari",
       "titulo": "A Boca na Serra",
-      "categoria": "Chefe Folclorico",
+      "categoria": "Chefe Folclórico",
       "bioma": "ruinas_serra",
       "ameaca": "Extremo",
       "faccoes": [
@@ -448,13 +448,13 @@
       "ato": 3,
       "pin_id": "forte_colonial",
       "titulo": "Queda da Torre de Pedra",
-      "categoria": "Assalto a Fortaleza",
+      "categoria": "Assalto à Fortaleza",
       "bioma": "forte_colonial",
       "ameaca": "Extremo",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Infiltrar o Forte Colonial em multiplas incursoes, silenciar os canhoes de bronze e derrubar a torre de vigia.",
+      "objetivo": "Infiltrar o Forte Colonial em múltiplas travessias, silenciar os canhões de bronze e derrubar a torre de vigia.",
       "pre_requisitos": [
         "m12_ritual_samauma"
       ],
@@ -477,13 +477,13 @@
       "ato": 3,
       "pin_id": "caravelas",
       "titulo": "Velas em Chamas",
-      "categoria": "Climax da Campanha",
+      "categoria": "Clímax da Campanha",
       "bioma": "forte_colonial",
       "ameaca": "Extremo",
       "faccoes": [
         "portugueses"
       ],
-      "objetivo": "Sabotar o paiol do cais e incendiar a frota de caravelas portuguesas para quebrar a expedicao colonial.",
+      "objetivo": "Sabotar o paiol do cais e incendiar a frota de caravelas portuguesas para quebrar a expedição colonial.",
       "pre_requisitos": [
         "m13_covil_mapinguari",
         "m14_assalto_forte"
@@ -516,7 +516,7 @@
     },
     {
       "id": "ev_resgate_batedor",
-      "titulo": "Resgate de Batedor",
+      "titulo": "Resgate de Mateiro",
       "icone": "res://assets/sprites/ui/pinos/pino_missao_resgate.png",
       "bioma": "margem_rio",
       "prazo_dias": 2,
@@ -541,7 +541,7 @@
     },
     {
       "id": "ev_furia_noturna",
-      "titulo": "Surtos da Furia da Mata",
+      "titulo": "Surtos da Fúria da Mata",
       "icone": "res://assets/sprites/ui/pinos/pino_furia_mata.png",
       "bioma": "charco_fogo",
       "prazo_dias": 3,
@@ -555,7 +555,7 @@
     },
     {
       "id": "ev_conselho_emergencia",
-      "titulo": "Conselho das Tribos",
+      "titulo": "Conselho das Tabas",
       "icone": "res://assets/sprites/ui/pinos/pino_conselho_tribal.png",
       "bioma": "mata_densa",
       "prazo_dias": 3,

@@ -19,6 +19,9 @@ var campanha_db: CampanhaDB = CampanhaDB.new()
 var selected_pin: PinoMapa = null
 var selected_mission: Dictionary = {}
 var _modal_dilema: CanvasLayer = null
+var _dev_filter_mode: bool = false
+var _bar_colonial: PanelContainer = null
+var _bar_furia: PanelContainer = null
 
 @onready var map_sprite: Sprite2D = $MapaFundo
 @onready var camera: Camera2D = $Camera2D
@@ -29,11 +32,13 @@ var _modal_dilema: CanvasLayer = null
 @onready var btn_weather: Button = $HUD/TopBar/HBox/BtnWeather
 @onready var btn_act: Button = $HUD/TopBar/HBox/BtnAct
 @onready var btn_aldeia: Button = $HUD/TopBar/HBox/BtnAldeia
+@onready var clocks_bar: HBoxContainer = $HUD/ClocksBar
 @onready var panel_info: PanelContainer = $HUD/InfoPanel
-@onready var lbl_title: Label = $HUD/InfoPanel/Margin/VBox/LblTitle
-@onready var lbl_meta: Label = $HUD/InfoPanel/Margin/VBox/LblMeta
-@onready var lbl_desc: Label = $HUD/InfoPanel/Margin/VBox/LblDesc
-@onready var lbl_mission: Label = $HUD/InfoPanel/Margin/VBox/LblMission
+@onready var info_scroll: ScrollContainer = $HUD/InfoPanel/Margin/VBox/Scroll
+@onready var lbl_title: Label = $HUD/InfoPanel/Margin/VBox/Scroll/TextVBox/LblTitle
+@onready var lbl_meta: Label = $HUD/InfoPanel/Margin/VBox/Scroll/TextVBox/LblMeta
+@onready var lbl_desc: Label = $HUD/InfoPanel/Margin/VBox/Scroll/TextVBox/LblDesc
+@onready var lbl_mission: Label = $HUD/InfoPanel/Margin/VBox/Scroll/TextVBox/LblMission
 @onready var btn_launch: Button = $HUD/InfoPanel/Margin/VBox/BtnLaunch
 
 
@@ -42,10 +47,16 @@ func _ready() -> void:
 	get_tree().paused = false
 	UIThemeManager.aplicar_tema(self)
 	UIThemeManager.aplicar_estilo_topbar(top_bar)
+	UIThemeManager.aplicar_fonte_titulo(lbl_title, 18)
+	UIThemeManager.aplicar_estilo_botao_destaque(btn_launch)
+
+	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
 	avanco_colonial = CampaignState.avanco_colonial
 	furia_da_mata = CampaignState.furia_da_mata
 	clima_atual = CampaignState.estacao_atual
+	_dev_filter_mode = CampaignState.modo_dev_desbloqueio
+	btn_act.visible = _dev_filter_mode
 
 	campanha_db.load_database()
 	if map_sprite.texture != null:
@@ -68,12 +79,36 @@ func _ready() -> void:
 	btn_launch.pressed.connect(_on_launch_pressed)
 
 	panel_info.visible = false
+	_build_clocks()
 	_update_top_bar()
 	_apply_act_filter()
 	_preparar_dilema_geoscape()
 
 	AudioManager.tocar_musica("aldeia")
 	AudioManager.tocar_ambiente("mata_noturna")
+
+
+func _build_clocks() -> void:
+	for c: Node in clocks_bar.get_children():
+		c.queue_free()
+	_bar_colonial = UIThemeManager.criar_barra_relogio_segmentada(
+		"Avanço Colonial",
+		avanco_colonial,
+		10,
+		Color(0.86, 0.24, 0.18, 1.0),
+		"Avanço Colonial: mede a expansão portuguesa na bacia. Se atingir 10/10, a Aldeia cai em cerco."
+	)
+	clocks_bar.add_child(_bar_colonial)
+
+	_bar_furia = UIThemeManager.criar_barra_relogio_segmentada(
+		"Fúria da Mata",
+		furia_da_mata,
+		10,
+		Color(0.20, 0.80, 0.72, 1.0),
+		"Fúria da Mata: mede a ira dos guardiões folclóricos. Se atingir 10/10, a floresta se volta contra nós."
+	)
+	clocks_bar.add_child(_bar_furia)
+	_bar_furia.visible = CampaignState.relogio_furia_visivel()
 
 
 func _preparar_dilema_geoscape() -> void:
@@ -110,10 +145,22 @@ func _update_top_bar() -> void:
 		weather_icon.texture = load(w_tex_path) as Texture2D
 
 	btn_weather.text = "Clima: %s" % w_name
-	btn_act.text = "Filtro: Todos os Atos" if ato_filtro == 0 else ("Filtro: Ato %d" % ato_filtro)
-	lbl_clocks.text = "Dia %d | AVANÇO COLONIAL: %d/10  |  FÚRIA DA MATA: %d/10  |  Missões: %d/15" % [
-		CampaignState.dia_atual, avanco_colonial, furia_da_mata, CampaignState.missoes_concluidas.size()
+	btn_act.visible = _dev_filter_mode
+	btn_act.text = "Filtro [F9]: Todos os Atos" if ato_filtro == 0 else ("Filtro [F9]: Ato %d" % ato_filtro)
+	var dev_tag: String = "  [DEV F9]" if _dev_filter_mode else ""
+	lbl_clocks.text = "Dia %d  ·  Travessias Concluídas: %d/15%s" % [
+		CampaignState.dia_atual, CampaignState.missoes_concluidas.size(), dev_tag
 	]
+
+	if _bar_colonial != null:
+		UIThemeManager.atualizar_barra_relogio_segmentada(
+			_bar_colonial, "Avanço Colonial", avanco_colonial, 10, Color(0.86, 0.24, 0.18, 1.0)
+		)
+	if _bar_furia != null:
+		_bar_furia.visible = CampaignState.relogio_furia_visivel()
+		UIThemeManager.atualizar_barra_relogio_segmentada(
+			_bar_furia, "Fúria da Mata", furia_da_mata, 10, Color(0.20, 0.80, 0.72, 1.0)
+		)
 
 
 func _on_toggle_weather() -> void:
@@ -131,21 +178,47 @@ func _on_voltar_aldeia() -> void:
 	get_tree().change_scene_to_file(ALDEIA_SCENE_PATH)
 
 
+func _obter_missoes_disponiveis_ids() -> Array[String]:
+	var disp: Array[Dictionary] = campanha_db.get_available_missions(CampaignState.missoes_concluidas)
+	var ids: Array[String] = []
+	for m: Dictionary in disp:
+		ids.append(String(m.get("id", "")))
+	return ids
+
+
 func _apply_act_filter() -> void:
+	var disp_ids: Array[String] = _obter_missoes_disponiveis_ids()
+
 	for child: Node in pins_root.get_children():
 		if not (child is PinoMapa):
 			continue
 		var pin: PinoMapa = child as PinoMapa
-		if ato_filtro == 0 or pin.pin_id in ["aldeia_base", "conselho_tribal", "canoa_rio"]:
+		if pin.pin_id == "aldeia_base":
 			pin.visible = true
+			pin.configurar_estado_missao(false, false)
 			continue
+
 		var linked: Array[Dictionary] = campanha_db.get_missions_for_pin(pin.pin_id)
+		var tem_disponivel: bool = false
+		var tem_concluida: bool = false
 		var matches_act: bool = false
+
 		for m: Dictionary in linked:
-			if int(m.get("ato", 0)) == ato_filtro:
+			var mid: String = String(m.get("id", ""))
+			if disp_ids.has(mid):
+				tem_disponivel = true
+			if CampaignState.missoes_concluidas.has(mid):
+				tem_concluida = true
+			if ato_filtro == 0 or int(m.get("ato", 0)) == ato_filtro:
 				matches_act = true
-				break
-		pin.visible = matches_act
+
+		if _dev_filter_mode:
+			pin.visible = matches_act
+			pin.configurar_estado_missao(tem_disponivel or (ato_filtro > 0 and matches_act), tem_concluida)
+		else:
+			# Progressao estrita da historia: mostra apenas pinos com missoes disponiveis ou ja concluidas
+			pin.visible = tem_disponivel or tem_concluida
+			pin.configurar_estado_missao(tem_disponivel, tem_concluida and not tem_disponivel)
 
 
 func _on_pin_selected(pin: PinoMapa) -> void:
@@ -154,34 +227,41 @@ func _on_pin_selected(pin: PinoMapa) -> void:
 	lbl_meta.text = "%s  •  Ameaça: %s" % [pin.category, pin.threat_level]
 	lbl_desc.text = pin.description
 
+	var disp_ids: Array[String] = _obter_missoes_disponiveis_ids()
 	var linked: Array[Dictionary] = campanha_db.get_missions_for_pin(pin.pin_id)
 	if linked.size() > 0:
 		selected_mission = linked[0]
 		for m_cand: Dictionary in linked:
 			var cid: String = String(m_cand.get("id", ""))
-			if not CampaignState.missoes_concluidas.has(cid):
+			if disp_ids.has(cid):
 				selected_mission = m_cand
 				break
+			if not CampaignState.missoes_concluidas.has(cid):
+				selected_mission = m_cand
 
 		var mid: String = String(selected_mission.get("id", ""))
 		var ja_feita: bool = CampaignState.missoes_concluidas.has(mid)
+		var disponivel: bool = disp_ids.has(mid) or _dev_filter_mode
 		var ato: int = int(selected_mission.get("ato", 1))
 		var m_title: String = String(selected_mission.get("titulo", ""))
 		var m_obj: String = String(selected_mission.get("objetivo", ""))
 		var m_bioma: String = String(selected_mission.get("bioma", ""))
 		var m_inc: int = int(selected_mission.get("persistencia_incursoes", 1))
 		var tag_feita: String = " [CONCLUÍDA]" if ja_feita else ""
-		lbl_mission.text = "[ATO %d] %s%s (%s • %d incursão/ões)\nObjetivo: %s" % [
-			ato, m_title, tag_feita, m_bioma, m_inc, m_obj
+		var trav_lbl: String = "travessia" if m_inc == 1 else "travessias"
+		lbl_mission.text = "[ATO %d] %s%s (%s • %d %s)\nObjetivo: %s" % [
+			ato, m_title, tag_feita, m_bioma, m_inc, trav_lbl, m_obj
 		]
 		btn_launch.visible = true
-		btn_launch.text = "Preparar Esquadrão: %s" % m_title
+		btn_launch.disabled = not disponivel and not ja_feita
+		btn_launch.text = "PREPARAR TRAVESSIA" if not ja_feita else "REVISITAR TRAVESSIA"
 	else:
 		selected_mission = {}
-		lbl_mission.text = "Base estratégica / ponto de apoio da campanha."
+		lbl_mission.text = "Taba central de apoio. Retorne à Aldeia para gerir seu Bando e estruturas."
 		btn_launch.visible = false
 
 	panel_info.visible = true
+	info_scroll.scroll_vertical = 0
 
 
 func _on_launch_pressed() -> void:
@@ -194,6 +274,17 @@ func _on_launch_pressed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke: InputEventKey = event as InputEventKey
+		if ke.pressed and not ke.echo and ke.keycode == KEY_F9:
+			_dev_filter_mode = not _dev_filter_mode
+			CampaignState.modo_dev_desbloqueio = _dev_filter_mode
+			if not _dev_filter_mode:
+				ato_filtro = 0
+			_update_top_bar()
+			_apply_act_filter()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:

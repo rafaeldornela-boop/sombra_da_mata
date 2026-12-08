@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/geoscape/mapa_regional.gd" id="1_geo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/mapa_regional_21x9.png" id="2_map"]
@@ -12,13 +12,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_pantano_corpo_seco.png" id="11_pantano"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_samauma_santuario.png" id="12_samauma"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_emboscada_combate.png" id="14_emboscada"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_extracao_canoa.png" id="15_canoa"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_mapinguari.png" id="16_mapinguari"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_curupira.png" id="17_curupira"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_clima_chuva.png" id="18_chuva"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_ruinas_ancestrais.png" id="19_ruinas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_acampamento_bandeirante.png" id="20_acamp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/pinos/pino_conselho_tribal.png" id="21_conselho"]
 
 [node name="MapaRegional" type="Node2D"]
 script = ExtResource("1_geo")
@@ -34,87 +32,76 @@ position_smoothing_speed = 8.0
 [node name="Pinos" type="Node2D" parent="."]
 
 [node name="AldeiaPrincipal" parent="Pinos" instance=ExtResource("3_pin")]
-position = Vector2(685, 315)
+position = Vector2(685, 325)
 pin_id = "aldeia_base"
 title = "Aldeia Principal (Base Oculta)"
-category = "Quartel-General"
-description = "Sua base sob a copa da mata. Acesse Oca do Paje, Casa de Ervas, Oficina de Guerrilha e prepare o esquadrao."
+category = "Taba Central"
+description = "Sua base sob a copa da mata. Retorne à Aldeia para descansar, curar feridos, forjar na Oca das Armas e organizar seu Bando."
 threat_level = "Seguro"
 icon_texture = ExtResource("4_aldeia")
-pulse_color = Color(0.25, 0.9, 0.55, 0.75)
-
-[node name="ConselhoTribal" parent="Pinos" instance=ExtResource("3_pin")]
-position = Vector2(735, 345)
-pin_id = "conselho_tribal"
-title = "Fogueira do Conselho"
-category = "Diplomacia & Gestao"
-description = "Reuniao dos lideres para acompanhar aliancas, recrutamento e o equilibrio espiritual."
-threat_level = "Aliado"
-icon_texture = ExtResource("21_conselho")
-base_scale = 0.23
+pulse_color = Color(0.25, 0.9, 0.55, 0.0)
+base_scale = 0.22
 
 [node name="SamaumaSantuario" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(675, 165)
 pin_id = "samauma"
-title = "Santuario da Samauma"
+title = "Santuário da Samaúma"
 category = "Ponto Espiritual (Ato 3)"
-description = "Arvore ancestral milenar. Palco do ritual de contencao da Furia da Mata."
+description = "Árvore ancestral milenar. Palco do ritual de contenção da Fúria da Mata."
 threat_level = "Alto"
 icon_texture = ExtResource("12_samauma")
 
 [node name="TriboCachoeiras" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(395, 145)
 pin_id = "tribo_cachoeiras"
-title = "Tribo das Cachoeiras"
-category = "Tribo Aliada (Ato 1)"
-description = "Cla serrano especialista em emboscadas e resistencia a venenos."
+title = "Povo das Cachoeiras"
+category = "Taba Vizinha (Ato 1)"
+description = "Clã serrano especialista em emboscadas e resistência a venenos."
 threat_level = "Baixo"
 icon_texture = ExtResource("5_tribo")
 
 [node name="BosqueCurupira" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(540, 225)
 pin_id = "bosque_curupira"
-title = "Bosque dos Pes Invertidos"
-category = "Territorio do Curupira (Ato 1)"
+title = "Bosque dos Pés Invertidos"
+category = "Território do Curupira (Ato 1)"
 description = "Trilhas enganosas guardadas pelo Curupira. Excelente ponto para confundir patrulhas."
-threat_level = "Medio"
+threat_level = "Médio"
 icon_texture = ExtResource("17_curupira")
-pulse_color = Color(1.0, 0.48, 0.15, 0.75)
 
 [node name="TriboIlhaRio" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(890, 290)
 pin_id = "tribo_ilha"
-title = "Tribo da Ilha Fluvial"
-category = "Tribo Neutra (Ato 1)"
-description = "Navegadores do rio. Conquistar alianca libera rotas rapidas de extracao por canoa."
-threat_level = "Medio"
+title = "Povo da Ilha"
+category = "Taba Fluvial (Ato 1)"
+description = "Navegadores do rio. Socorrê-los abre aliança e rotas rápidas de extração por canoa."
+threat_level = "Médio"
 icon_texture = ExtResource("5_tribo")
 
 [node name="TriboLitoralSul" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(960, 530)
 pin_id = "tribo_sul"
-title = "Tribo do Litoral Sul"
-category = "Tribo Ameacada (Ato 2)"
-description = "Pescadores sob pressao constante das patrulhas vindas do Forte Colonial."
+title = "Povo do Litoral Sul"
+category = "Taba Ameaçada (Ato 2)"
+description = "Pescadores sob pressão constante das patrulhas vindas do Forte Colonial."
 threat_level = "Alto"
 icon_texture = ExtResource("5_tribo")
 
 [node name="ForteColonial" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(1155, 225)
 pin_id = "forte_colonial"
-title = "Forte Colonial Portugues"
+title = "Forte Colonial Português"
 category = "Base Inimiga (Ato 3)"
-description = "Fortaleza com palicada, torre de vigia e cais. Origem das expedicoes que sobem o rio."
+description = "Fortaleza com paliçada, torre de vigia e cais. Origem das expedições que sobem o rio."
 threat_level = "Extremo"
 icon_texture = ExtResource("8_forte")
-pulse_color = Color(0.95, 0.25, 0.2, 0.8)
 
 [node name="CaravelasOceano" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(1335, 345)
 pin_id = "caravelas"
 title = "Frota de Caravelas"
-category = "Climax Colonial (Ato 3)"
-description = "Navios chegando do Atlantico. Trazem Couraceiros, polvora e artilharia."
+category = "Clímax Colonial (Ato 3)"
+description = "Navios chegando do Atlântico. Trazem Couraceiros, pólvora e artilharia."
 threat_level = "Extremo"
 icon_texture = ExtResource("7_caravela")
 
@@ -122,37 +109,34 @@ icon_texture = ExtResource("7_caravela")
 position = Vector2(465, 380)
 pin_id = "acampamento_oeste"
 title = "Acampamento Bandeirante"
-category = "Posto Avancado (Ato 1 & 2)"
-description = "Tendas coloniais na margem do rio. Alvo inicial de sabotagem de polvora e futuro resgate."
+category = "Posto Avançado (Ato 1 & 2)"
+description = "Tendas coloniais na margem do rio. Alvo inicial de sabotagem de pólvora e futuro resgate."
 threat_level = "Baixo"
 icon_texture = ExtResource("20_acamp")
-pulse_color = Color(1.0, 0.72, 0.2, 0.85)
 
 [node name="PatrulhaNorte" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(930, 105)
 pin_id = "bandeira_norte"
 title = "Bandeira em Marcha (Norte)"
-category = "Interceptacao (Ato 2)"
+category = "Interceptação (Ato 2)"
 description = "Coluna armada subindo o afluente norte em busca da Aldeia Principal."
 threat_level = "Alto"
 icon_texture = ExtResource("6_bandeira")
-pulse_color = Color(0.95, 0.3, 0.2, 0.8)
 
 [node name="TerritorioBoitata" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(660, 560)
 pin_id = "boitata"
-title = "Charco em Chamas (Boitata)"
-category = "Ameaca Folclorica (Ato 2)"
-description = "Territorio incendiario do Boitata. Ideal para atrair patrulhas portuguesas ao Fogo Cruzado."
+title = "Charco em Chamas (Boitatá)"
+category = "Ameaça Folclórica (Ato 2)"
+description = "Território incendiário do Boitatá. Ideal para atrair patrulhas portuguesas ao Fogo Cruzado."
 threat_level = "Alto"
 icon_texture = ExtResource("10_boitata")
-pulse_color = Color(1.0, 0.5, 0.1, 0.85)
 
 [node name="PantanoCorpoSeco" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(280, 520)
 pin_id = "corpo_seco"
-title = "Pantano Seco (Corpo-Seco)"
-category = "Ameaca Folclorica (Ato 2)"
+title = "Pântano Seco (Corpo-Seco)"
+category = "Ameaça Folclórica (Ato 2)"
 description = "Mata morta infestada pelo Corpo-Seco. Fonte rara de ervas medicinais e veneno de curare."
 threat_level = "Alto"
 icon_texture = ExtResource("11_pantano")
@@ -160,38 +144,28 @@ icon_texture = ExtResource("11_pantano")
 [node name="RuinasAncestrais" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(360, 290)
 pin_id = "ruinas_ancestrais"
-title = "Planalto das Ruinas Ancestrais"
-category = "Pesquisa & Botanica (Ato 1)"
-description = "Ruinas cobertas de musgo. Coleta de ervas raras e estudo das fraquezas do folclore."
-threat_level = "Medio"
+title = "Planalto das Ruínas Ancestrais"
+category = "Pesquisa & Botânica (Ato 1)"
+description = "Ruínas cobertas de musgo. Coleta de ervas raras e estudo das fraquezas do folclore."
+threat_level = "Médio"
 icon_texture = ExtResource("19_ruinas")
 
 [node name="SerraMapinguari" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(150, 240)
 pin_id = "serra_mapinguari"
 title = "Cavernas da Serra (Mapinguari)"
-category = "Chefe Folclorico (Ato 3)"
-description = "Covil do Mapinguari nas montanhas enevoadas a oeste. Epicentro da Furia da Mata."
+category = "Chefe Folclórico (Ato 3)"
+description = "Covil do Mapinguari nas montanhas enevoadas a oeste. Epicentro da Fúria da Mata."
 threat_level = "Extremo"
 icon_texture = ExtResource("16_mapinguari")
-pulse_color = Color(0.95, 0.22, 0.18, 0.85)
-
-[node name="ExtracaoCanoa" parent="Pinos" instance=ExtResource("3_pin")]
-position = Vector2(780, 415)
-pin_id = "canoa_rio"
-title = "Passagem Fluvial (Extracao)"
-category = "Rota de Fuga"
-description = "Ponto de embarque para recuo tatico caso o esquadrao sofra baixas ou alto estresse."
-threat_level = "Tatico"
-icon_texture = ExtResource("15_canoa")
 
 [node name="EmboscadaRio" parent="Pinos" instance=ExtResource("3_pin")]
 position = Vector2(1010, 395)
 pin_id = "emboscada_foz"
 title = "Emboscada na Foz do Rio"
-category = "Missao de Combate (Ato 2)"
-description = "Botes coloniais carregados de polvora e municao sobem a foz com escolta."
-threat_level = "Medio"
+category = "Travessia de Combate (Ato 2)"
+description = "Botes coloniais carregados de pólvora e munição sobem a foz com escolta."
+threat_level = "Médio"
 icon_texture = ExtResource("14_emboscada")
 
 [node name="HUD" type="CanvasLayer" parent="."]
@@ -199,37 +173,54 @@ icon_texture = ExtResource("14_emboscada")
 [node name="TopBar" type="PanelContainer" parent="HUD"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 52.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 66.0
 
 [node name="HBox" type="HBoxContainer" parent="HUD/TopBar"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="WeatherIcon" type="TextureRect" parent="HUD/TopBar/HBox"]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 texture = ExtResource("18_chuva")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="BtnWeather" type="Button" parent="HUD/TopBar/HBox"]
+custom_minimum_size = Vector2(210, 36)
 layout_mode = 2
 text = "Clima: Tempestade Tropical"
 
 [node name="BtnAct" type="Button" parent="HUD/TopBar/HBox"]
+visible = false
+custom_minimum_size = Vector2(175, 36)
 layout_mode = 2
-text = "Filtro: Todos os Atos"
+text = "Filtro [F9]: Todos os Atos"
 
 [node name="LblClocks" type="Label" parent="HUD/TopBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "AVANCO COLONIAL: 2/10  |  FURIA DA MATA: 1/10"
+text = "Dia 1 · Travessias: 0/15"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnAldeia" type="Button" parent="HUD/TopBar/HBox"]
+custom_minimum_size = Vector2(160, 36)
 layout_mode = 2
 text = "Voltar à Aldeia"
+
+[node name="ClocksBar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 72.0
+offset_right = -20.0
+offset_bottom = 110.0
+theme_override_constants/separation = 16
+alignment = 1
 
 [node name="InfoPanel" type="PanelContainer" parent="HUD"]
 anchors_preset = 3
@@ -237,10 +228,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -430.0
-offset_top = -255.0
-offset_right = -20.0
-offset_bottom = -20.0
+offset_left = -450.0
+offset_top = -360.0
+offset_right = -18.0
+offset_bottom = -18.0
 
 [node name="Margin" type="MarginContainer" parent="HUD/InfoPanel"]
 layout_mode = 2
@@ -251,26 +242,44 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="HUD/InfoPanel/Margin"]
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Scroll" type="ScrollContainer" parent="HUD/InfoPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TextVBox" type="VBoxContainer" parent="HUD/InfoPanel/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="LblTitle" type="Label" parent="HUD/InfoPanel/Margin/VBox"]
+[node name="LblTitle" type="Label" parent="HUD/InfoPanel/Margin/VBox/Scroll/TextVBox"]
 layout_mode = 2
-text = "Titulo"
-
-[node name="LblMeta" type="Label" parent="HUD/InfoPanel/Margin/VBox"]
-layout_mode = 2
-text = "Categoria"
-
-[node name="LblDesc" type="Label" parent="HUD/InfoPanel/Margin/VBox"]
-layout_mode = 2
-text = "Descricao"
+theme_override_colors/font_color = Color(0.98, 0.88, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "Título"
 autowrap_mode = 3
 
-[node name="LblMission" type="Label" parent="HUD/InfoPanel/Margin/VBox"]
+[node name="LblMeta" type="Label" parent="HUD/InfoPanel/Margin/VBox/Scroll/TextVBox"]
 layout_mode = 2
-text = "Missao vinculada"
+theme_override_colors/font_color = Color(0.78, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "Categoria"
+autowrap_mode = 3
+
+[node name="LblDesc" type="Label" parent="HUD/InfoPanel/Margin/VBox/Scroll/TextVBox"]
+layout_mode = 2
+text = "Descrição"
+autowrap_mode = 3
+
+[node name="LblMission" type="Label" parent="HUD/InfoPanel/Margin/VBox/Scroll/TextVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.90, 0.72, 1)
+text = "Travessia vinculada"
 autowrap_mode = 3
 
 [node name="BtnLaunch" type="Button" parent="HUD/InfoPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Iniciar Incursao"
+text = "PREPARAR TRAVESSIA"

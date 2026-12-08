@@ -74,8 +74,8 @@ func _montar_posturas() -> void:
 
 func _montar_grupos() -> void:
 	var specs: Array[Dictionary] = [
-		{"id": "COESO", "tip": "Esquadrão Coeso (Todos juntos)"},
-		{"id": "SUBGRUPOS_AB", "tip": "Dividir em Subgrupos A e B"},
+		{"id": "COESO", "tip": "Bando Coeso (Todos juntos)"},
+		{"id": "SUBGRUPOS_AB", "tip": "Dividir em Subgrupos Onça e Harpia"},
 		{"id": "INDIVIDUAL", "tip": "Controle Individual (Teclas 1–4)"},
 	]
 	for sp: Dictionary in specs:
@@ -106,11 +106,11 @@ func _montar_acoes_taticas() -> void:
 
 func _montar_habilidades() -> void:
 	var habs: Array[Dictionary] = [
-		{"k": "hab_lanceiro", "tip": "Lanceiro — Lança / Azagaia (Tecla Q/1)"},
-		{"k": "hab_arqueiro", "tip": "Arqueiro — Flecha Silenciosa (Tecla W/2)"},
-		{"k": "hab_curandeiro", "tip": "Curandeiro — Cataplasma / Zarabatana (Tecla E/3)"},
+		{"k": "hab_lanceiro", "tip": "Guarini — Lança / Azagaia (Tecla Q/1)"},
+		{"k": "hab_arqueiro", "tip": "Flecheiro — Flecha Silenciosa (Tecla W/2)"},
+		{"k": "hab_curandeiro", "tip": "Raizeiro — Cataplasma / Zarabatana (Tecla E/3)"},
 		{"k": "hab_paje", "tip": "Pajé — Canto de Calmaria / Visão (Tecla R/4)"},
-		{"k": "hab_batedor", "tip": "Batedor — Armadilha / Boleadeira (Tecla T)"},
+		{"k": "hab_batedor", "tip": "Mateiro — Armadilha / Boleadeira (Tecla T)"},
 		{"k": "esp_onca_pintada", "tip": "Espírito: Onça-Pintada"},
 		{"k": "esp_jiboia", "tip": "Espírito: Jiboia"},
 		{"k": "esp_harpia", "tip": "Espírito: Harpia"},
@@ -153,7 +153,7 @@ func _montar_itens_mochila() -> void:
 
 		btn.pressed.connect(func() -> void:
 			item_clicado.emit(iid)
-			lbl_info.text = "Item da Mochila: " + String(it["tip"])
+			lbl_info.text = "Item do Aió (Bornal): " + String(it["tip"])
 		)
 		box_itens.add_child(btn)
 		_botoes_item[iid] = btn
@@ -184,7 +184,7 @@ func _montar_badges_status() -> void:
 		{"k": "status_hemorragia", "tip": "Hemorragia"},
 		{"k": "status_veneno", "tip": "Veneno / Curare"},
 		{"k": "status_queimadura", "tip": "Queimadura"},
-		{"k": "status_desequilibrio", "tip": "Desequilíbrio Espiritual / Trauma"},
+		{"k": "status_desequilibrio", "tip": "Abalo Espiritual / Trauma"},
 	]:
 		var tr: TextureRect = TextureRect.new()
 		tr.custom_minimum_size = Vector2(34.0, 34.0)

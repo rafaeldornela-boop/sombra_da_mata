@@ -10,6 +10,8 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	UIThemeManager.aplicar_tema(self)
+	UIThemeManager.aplicar_fonte_titulo(lbl_desfecho, 24)
+	UIThemeManager.aplicar_fonte_titulo(lbl_missao, 18)
 	AudioManager.parar_ambiente()
 	AudioManager.tocar_musica("aldeia")
 	btn_aldeia.pressed.connect(_on_aldeia_pressed)
@@ -21,16 +23,16 @@ func _renderizar_relatorio() -> void:
 	var desfecho: String = String(r.get("desfecho", "vitoria"))
 
 	if desfecho == "vitoria":
-		lbl_desfecho.text = "INCURSÃO CONCLUÍDA"
+		lbl_desfecho.text = "TRAVESSIA CONCLUÍDA"
 		lbl_desfecho.modulate = Color(0.55, 0.95, 0.65, 1.0)
 	elif desfecho == "recuo_tatico":
 		lbl_desfecho.text = "RECUO TÁTICO PELA CANOA"
 		lbl_desfecho.modulate = Color(0.98, 0.82, 0.35, 1.0)
 	else:
-		lbl_desfecho.text = "ESQUADRÃO DESBARATADO"
+		lbl_desfecho.text = "BANDO DESBARATADO"
 		lbl_desfecho.modulate = Color(0.95, 0.38, 0.35, 1.0)
 
-	lbl_missao.text = String(r.get("titulo", "Relatório da Incursão"))
+	lbl_missao.text = String(r.get("titulo", "Relatório da Travessia"))
 
 	var ganhos: Dictionary = r.get("ganhos", {}) as Dictionary
 	var baixas: Array = r.get("baixas", []) as Array

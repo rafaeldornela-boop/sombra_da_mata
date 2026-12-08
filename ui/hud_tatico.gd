@@ -78,13 +78,13 @@ func _on_log_message(m: String) -> void:
 
 func _on_status_changed(_unused: bool) -> void:
 	var postura: String = "FURTIVO (Shift)" if TacticalManager.is_stealth_mode else "CORRIDA (Barulho!)"
-	var tempo: String = " || PAUSA TATICA (Espaco)" if TacticalManager.is_tactical_pause else ""
+	var tempo: String = " || PAUSA TÁTICA (Espaço)" if TacticalManager.is_tactical_pause else ""
 	lbl_status.text = postura + tempo
 
 func _on_mission_state(st: String) -> void:
 	if st == "objective_done":
-		lbl_obj.text = "OBJETIVO: Volte para a Canoa de Extracao (canto inferior esquerdo)!"
+		lbl_obj.text = "OBJETIVO: Volte para a Canoa de Extração (canto inferior esquerdo)!"
 	elif st == "victory":
-		lbl_obj.text = "VITORIA! Esquadrao extraido com sucesso. [R] Reiniciar"
+		lbl_obj.text = "VITÓRIA! Bando extraído com sucesso. [R] Reiniciar"
 	elif st == "defeat":
-		lbl_obj.text = "DERROTA! Esquadrao abatido. [R] Reiniciar"
+		lbl_obj.text = "DERROTA! Bando abatido. [R] Reiniciar"

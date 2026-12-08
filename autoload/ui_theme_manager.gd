@@ -4,6 +4,10 @@ const KIT_DIR: String = "res://assets/sprites/ui/kit_ui/"
 const ICONES_DIR: String = "res://assets/sprites/ui/icones_aldeia/"
 const LOGO_PATH: String = "res://assets/sprites/ui/logo_sombra_da_mata.png"
 
+const FONT_TITULO_PATH: String = "res://assets/fonts/Cinzel-Bold.ttf"
+const FONT_CORPO_PATH: String = "res://assets/fonts/Alegreya-Regular.ttf"
+const FONT_BOLD_PATH: String = "res://assets/fonts/Alegreya-Bold.ttf"
+
 const ICONES_MAP: Dictionary = {
 	"mantimentos": ICONES_DIR + "icone_mantimentos.png",
 	"botanica": ICONES_DIR + "icone_botanica.png",
@@ -19,12 +23,158 @@ const ICONES_MAP: Dictionary = {
 	"pesquisa_ancestral": ICONES_DIR + "icone_pesquisa_ancestral.png",
 }
 
+const CLASSES_EXIBICAO: Dictionary = {
+	"lanceiro": "Guarini",
+	"arqueiro": "Flecheiro",
+	"curandeiro": "Raizeiro",
+	"paje": "Pajé",
+	"batedor": "Mateiro",
+}
+
+const BANDOS_EXIBICAO: Dictionary = {
+	"A": "Bando Onça",
+	"B": "Bando Harpia",
+	"C": "Bando Jiboia",
+}
+
+const BANDOS_SIGLA: Dictionary = {
+	"A": "Onça",
+	"B": "Harpia",
+	"C": "Jiboia",
+}
+
+const TRIBOS_EXIBICAO: Dictionary = {
+	"tribo_cachoeiras": "Povo das Cachoeiras",
+	"tribo_ilha": "Povo da Ilha",
+	"tribo_sul": "Povo do Litoral Sul",
+	"tribo_norte": "Povo do Norte",
+}
+
+const ESTRUTURAS_EXIBICAO: Dictionary = {
+	"paje": "Oca do Pajé",
+	"ervas": "Casa de Ervas",
+	"conselho": "Fogueira do Conselho",
+	"oficina": "Oca das Armas",
+	"treino": "Terreiro de Rito",
+	"canoa": "Cais · Mapa Regional",
+}
+
+const TERMOS_INDIGENAS: Dictionary = {
+	"esquadrao": "Bando",
+	"oficina_guerrilha": "Oca das Armas",
+	"terreiro_treino": "Terreiro de Rito",
+	"mochila": "Aió (Bornal)",
+	"recrutar": "Consagrar",
+	"incursao": "Travessia",
+	"hp": "Vitalidade",
+	"estresse": "Abalo Espiritual",
+	"fadiga": "Cansaço",
+}
+
 var tema_global: Theme = null
 var _cache_tex: Dictionary = {}
+var _fonte_titulo: Font = null
+var _fonte_corpo: Font = null
+var _fonte_bold: Font = null
 
 
 func _ready() -> void:
+	_carregar_fontes()
 	tema_global = construir_tema()
+
+
+func _carregar_fontes() -> void:
+	if _fonte_titulo == null and ResourceLoader.exists(FONT_TITULO_PATH):
+		_fonte_titulo = load(FONT_TITULO_PATH) as Font
+	if _fonte_corpo == null and ResourceLoader.exists(FONT_CORPO_PATH):
+		_fonte_corpo = load(FONT_CORPO_PATH) as Font
+	if _fonte_bold == null and ResourceLoader.exists(FONT_BOLD_PATH):
+		_fonte_bold = load(FONT_BOLD_PATH) as Font
+
+	if _fonte_corpo == null:
+		var sys_corpo: SystemFont = SystemFont.new()
+		sys_corpo.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman", "serif"])
+		_fonte_corpo = sys_corpo
+	if _fonte_bold == null:
+		var sys_bold: SystemFont = SystemFont.new()
+		sys_bold.font_names = PackedStringArray(["Georgia", "Palatino Linotype", "Times New Roman", "serif"])
+		sys_bold.font_weight = 700
+		_fonte_bold = sys_bold
+	if _fonte_titulo == null:
+		var sys_tit: SystemFont = SystemFont.new()
+		sys_tit.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "Times New Roman", "serif"])
+		sys_tit.font_weight = 700
+		_fonte_titulo = sys_tit
+
+
+func obter_fonte_titulo() -> Font:
+	if _fonte_titulo == null:
+		_carregar_fontes()
+	return _fonte_titulo
+
+
+func obter_fonte_corpo() -> Font:
+	if _fonte_corpo == null:
+		_carregar_fontes()
+	return _fonte_corpo
+
+
+func obter_fonte_bold() -> Font:
+	if _fonte_bold == null:
+		_carregar_fontes()
+	return _fonte_bold
+
+
+func aplicar_fonte_titulo(ctrl: Control, tamanho: int = 20) -> void:
+	if ctrl == null:
+		return
+	var f: Font = obter_fonte_titulo()
+	if f != null:
+		ctrl.add_theme_font_override("font", f)
+	ctrl.add_theme_font_size_override("font_size", tamanho)
+	ctrl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.94))
+	ctrl.add_theme_constant_override("outline_size", 2)
+
+
+func nome_classe(classe_id: String) -> String:
+	var chave: String = classe_id.to_lower().strip_edges()
+	chave = chave.replace("é", "e").replace("á", "a")
+	if CLASSES_EXIBICAO.has(chave):
+		return String(CLASSES_EXIBICAO[chave])
+	return classe_id.capitalize()
+
+
+func nome_bando(chave_esq: String) -> String:
+	var chave: String = chave_esq.to_upper().strip_edges()
+	if BANDOS_EXIBICAO.has(chave):
+		return String(BANDOS_EXIBICAO[chave])
+	return "Bando " + chave
+
+
+func sigla_bando(chave_esq: String) -> String:
+	var chave: String = chave_esq.to_upper().strip_edges()
+	if BANDOS_SIGLA.has(chave):
+		return String(BANDOS_SIGLA[chave])
+	return chave
+
+
+func nome_tribo(tribo_id: String) -> String:
+	if TRIBOS_EXIBICAO.has(tribo_id):
+		return String(TRIBOS_EXIBICAO[tribo_id])
+	return tribo_id.capitalize()
+
+
+func nome_estrutura(zona_id: String) -> String:
+	if ESTRUTURAS_EXIBICAO.has(zona_id):
+		return String(ESTRUTURAS_EXIBICAO[zona_id])
+	return zona_id.capitalize()
+
+
+func traduzir_termo(termo: String) -> String:
+	var chave: String = termo.to_lower().strip_edges()
+	if TERMOS_INDIGENAS.has(chave):
+		return String(TERMOS_INDIGENAS[chave])
+	return termo
 
 
 func _carregar_tex(caminho: String) -> Texture2D:
@@ -77,17 +227,20 @@ func criar_stylebox_9slice(tex_path: String, ml: float, mt: float, mr: float, mb
 
 
 func construir_tema() -> Theme:
+	_carregar_fontes()
 	var th: Theme = Theme.new()
+	th.default_font = _fonte_corpo
+	th.default_font_size = 15
 
 	# Painel Modal (9-slice madeira entalhada e cantos de pedra)
-	var sb_panel: StyleBox = criar_stylebox_9slice(KIT_DIR + "painel_modal.png", 64.0, 56.0, 64.0, 56.0, 26.0, 20.0)
+	var sb_panel: StyleBox = criar_stylebox_9slice(KIT_DIR + "painel_modal.png", 64.0, 56.0, 64.0, 56.0, 22.0, 18.0)
 	th.set_stylebox("panel", "PanelContainer", sb_panel)
 
-	# 4 estados de Botao (Normal, Hover dourado, Pressed pedra, Disabled)
-	var sb_btn_n: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_normal.png", 44.0, 16.0, 44.0, 16.0, 18.0, 10.0)
-	var sb_btn_h: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_hover.png", 44.0, 16.0, 44.0, 16.0, 18.0, 10.0)
-	var sb_btn_p: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_pressed.png", 44.0, 16.0, 44.0, 16.0, 18.0, 10.0)
-	var sb_btn_d: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_disabled.png", 44.0, 16.0, 44.0, 16.0, 18.0, 10.0)
+	# 4 estados de Botao (Normal, Hover dourado, Pressed pedra, Disabled) com miolo limpo
+	var sb_btn_n: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_normal.png", 44.0, 16.0, 44.0, 16.0, 16.0, 8.0)
+	var sb_btn_h: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_hover.png", 44.0, 16.0, 44.0, 16.0, 16.0, 8.0)
+	var sb_btn_p: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_pressed.png", 44.0, 16.0, 44.0, 16.0, 16.0, 8.0)
+	var sb_btn_d: StyleBox = criar_stylebox_9slice(KIT_DIR + "btn_disabled.png", 44.0, 16.0, 44.0, 16.0, 16.0, 8.0)
 
 	th.set_stylebox("normal", "Button", sb_btn_n)
 	th.set_stylebox("hover", "Button", sb_btn_h)
@@ -95,15 +248,57 @@ func construir_tema() -> Theme:
 	th.set_stylebox("disabled", "Button", sb_btn_d)
 	th.set_stylebox("focus", "Button", sb_btn_h)
 
-	# Tipografia quente e legivel sobre madeira escura
-	th.set_color("font_color", "Button", Color(0.94, 0.89, 0.78, 1.0))
-	th.set_color("font_hover_color", "Button", Color(1.0, 0.88, 0.52, 1.0))
-	th.set_color("font_pressed_color", "Button", Color(0.75, 0.94, 0.90, 1.0))
-	th.set_color("font_disabled_color", "Button", Color(0.55, 0.53, 0.49, 0.75))
-	th.set_color("font_color", "Label", Color(0.93, 0.89, 0.80, 1.0))
-	th.set_color("font_outline_color", "Label", Color(0.06, 0.05, 0.04, 0.9))
+	th.set_stylebox("normal", "OptionButton", sb_btn_n)
+	th.set_stylebox("hover", "OptionButton", sb_btn_h)
+	th.set_stylebox("pressed", "OptionButton", sb_btn_p)
+	th.set_stylebox("disabled", "OptionButton", sb_btn_d)
+	th.set_stylebox("focus", "OptionButton", sb_btn_h)
 
-	# ProgressBar (Vida / Relogios / Estresse)
+	# Tipografia quente e legivel sobre madeira escura com contorno escuro
+	th.set_font("font", "Button", _fonte_bold)
+	th.set_font_size("font_size", "Button", 15)
+	th.set_color("font_color", "Button", Color(0.97, 0.93, 0.84, 1.0))
+	th.set_color("font_hover_color", "Button", Color(1.0, 0.90, 0.56, 1.0))
+	th.set_color("font_pressed_color", "Button", Color(0.78, 0.96, 0.90, 1.0))
+	th.set_color("font_disabled_color", "Button", Color(0.60, 0.58, 0.53, 0.78))
+	th.set_color("font_outline_color", "Button", Color(0.04, 0.03, 0.02, 0.94))
+	th.set_constant("outline_size", "Button", 2)
+
+	th.set_font("font", "OptionButton", _fonte_corpo)
+	th.set_color("font_color", "OptionButton", Color(0.96, 0.92, 0.82, 1.0))
+	th.set_color("font_outline_color", "OptionButton", Color(0.04, 0.03, 0.02, 0.92))
+	th.set_constant("outline_size", "OptionButton", 2)
+
+	th.set_font("font", "Label", _fonte_corpo)
+	th.set_color("font_color", "Label", Color(0.95, 0.91, 0.83, 1.0))
+	th.set_color("font_outline_color", "Label", Color(0.04, 0.03, 0.02, 0.92))
+	th.set_constant("outline_size", "Label", 2)
+	th.set_color("font_shadow_color", "Label", Color(0.02, 0.02, 0.02, 0.65))
+	th.set_constant("shadow_offset_x", "Label", 1)
+	th.set_constant("shadow_offset_y", "Label", 1)
+
+	th.set_font("normal_font", "RichTextLabel", _fonte_corpo)
+	th.set_font("bold_font", "RichTextLabel", _fonte_bold)
+	th.set_color("default_color", "RichTextLabel", Color(0.95, 0.91, 0.83, 1.0))
+	th.set_color("font_outline_color", "RichTextLabel", Color(0.04, 0.03, 0.02, 0.90))
+	th.set_constant("outline_size", "RichTextLabel", 2)
+
+	# Tooltip legivel
+	var sb_tip: StyleBoxFlat = StyleBoxFlat.new()
+	sb_tip.bg_color = Color(0.07, 0.08, 0.07, 0.96)
+	sb_tip.border_color = Color(0.76, 0.60, 0.30, 0.95)
+	sb_tip.set_border_width_all(2)
+	sb_tip.set_corner_radius_all(6)
+	sb_tip.content_margin_left = 10.0
+	sb_tip.content_margin_right = 10.0
+	sb_tip.content_margin_top = 6.0
+	sb_tip.content_margin_bottom = 6.0
+	th.set_stylebox("panel", "TooltipPanel", sb_tip)
+	th.set_font("font", "TooltipLabel", _fonte_corpo)
+	th.set_font_size("font_size", "TooltipLabel", 14)
+	th.set_color("font_color", "TooltipLabel", Color(0.96, 0.92, 0.82, 1.0))
+
+	# ProgressBar (Vitalidade / Relogios / Abalo Espiritual)
 	var sb_pb_bg: StyleBox = criar_stylebox_9slice(KIT_DIR + "barra_progresso_bg.png", 10.0, 8.0, 10.0, 8.0, 4.0, 2.0)
 	var sb_pb_fill: StyleBox = criar_stylebox_9slice(KIT_DIR + "barra_progresso_fill.png", 8.0, 6.0, 8.0, 6.0, 0.0, 0.0)
 	if sb_pb_fill is StyleBoxTexture:
@@ -136,14 +331,49 @@ func _aplicar_tema_controles_filhos(no: Node) -> void:
 
 
 func aplicar_estilo_topbar(painel: PanelContainer) -> void:
-	var sb_bar: StyleBox = criar_stylebox_9slice(KIT_DIR + "barra_hud.png", 64.0, 20.0, 64.0, 20.0, 22.0, 10.0)
+	var sb_bar: StyleBox = criar_stylebox_9slice(KIT_DIR + "barra_hud.png", 64.0, 20.0, 64.0, 20.0, 20.0, 8.0)
 	painel.add_theme_stylebox_override("panel", sb_bar)
+
+
+func aplicar_estilo_botao_destaque(btn: Button) -> void:
+	var sb_n: StyleBoxFlat = StyleBoxFlat.new()
+	sb_n.bg_color = Color(0.56, 0.39, 0.12, 0.96)
+	sb_n.border_color = Color(0.95, 0.78, 0.34, 1.0)
+	sb_n.set_border_width_all(2)
+	sb_n.set_corner_radius_all(8)
+	sb_n.content_margin_left = 18.0
+	sb_n.content_margin_right = 18.0
+	sb_n.content_margin_top = 10.0
+	sb_n.content_margin_bottom = 10.0
+
+	var sb_h: StyleBoxFlat = sb_n.duplicate() as StyleBoxFlat
+	sb_h.bg_color = Color(0.72, 0.51, 0.16, 1.0)
+	sb_h.border_color = Color(1.0, 0.90, 0.52, 1.0)
+
+	var sb_p: StyleBoxFlat = sb_n.duplicate() as StyleBoxFlat
+	sb_p.bg_color = Color(0.42, 0.29, 0.09, 1.0)
+	sb_p.border_color = Color(0.88, 0.72, 0.30, 1.0)
+
+	var sb_d: StyleBoxFlat = sb_n.duplicate() as StyleBoxFlat
+	sb_d.bg_color = Color(0.24, 0.22, 0.18, 0.78)
+	sb_d.border_color = Color(0.45, 0.40, 0.32, 0.75)
+
+	btn.add_theme_stylebox_override("normal", sb_n)
+	btn.add_theme_stylebox_override("hover", sb_h)
+	btn.add_theme_stylebox_override("pressed", sb_p)
+	btn.add_theme_stylebox_override("focus", sb_h)
+	btn.add_theme_stylebox_override("disabled", sb_d)
+	btn.add_theme_font_override("font", obter_fonte_titulo())
+	btn.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.92, 1.0))
+	btn.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 0.95))
+	btn.add_theme_constant_override("outline_size", 2)
 
 
 func criar_card_interno() -> StyleBoxFlat:
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.10, 0.09, 0.88)
-	sb.border_color = Color(0.45, 0.36, 0.24, 0.90)
+	sb.bg_color = Color(0.08, 0.10, 0.09, 0.90)
+	sb.border_color = Color(0.48, 0.38, 0.24, 0.92)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
 	sb.content_margin_left = 12.0
@@ -151,6 +381,112 @@ func criar_card_interno() -> StyleBoxFlat:
 	sb.content_margin_top = 10.0
 	sb.content_margin_bottom = 10.0
 	return sb
+
+
+func criar_placa_estrutura(destacada: bool = false) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.13, 0.09, 0.06, 0.94) if not destacada else Color(0.20, 0.14, 0.07, 0.98)
+	sb.border_color = Color(0.62, 0.46, 0.24, 0.95) if not destacada else Color(0.98, 0.82, 0.38, 1.0)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 7.0
+	sb.content_margin_bottom = 7.0
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.55) if not destacada else Color(0.95, 0.75, 0.25, 0.45)
+	sb.shadow_size = 5 if not destacada else 9
+	return sb
+
+
+func criar_barra_relogio_segmentada(titulo: String, valor: int, maximo: int, cor_ativa: Color, tooltip_txt: String) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.08, 0.07, 0.92)
+	sb.border_color = Color(cor_ativa.r * 0.85, cor_ativa.g * 0.85, cor_ativa.b * 0.85, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10.0
+	sb.content_margin_right = 10.0
+	sb.content_margin_top = 5.0
+	sb.content_margin_bottom = 5.0
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.tooltip_text = tooltip_txt
+
+	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 8)
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(hbox)
+
+	var lbl_tit: Label = Label.new()
+	lbl_tit.name = "LblTitulo"
+	lbl_tit.text = "%s (%d/%d)" % [titulo, valor, maximo]
+	lbl_tit.add_theme_font_override("font", obter_fonte_bold())
+	lbl_tit.add_theme_font_size_override("font_size", 13)
+	lbl_tit.add_theme_color_override("font_color", Color(0.97, 0.92, 0.80, 1.0))
+	hbox.add_child(lbl_tit)
+
+	var seg_box: HBoxContainer = HBoxContainer.new()
+	seg_box.name = "Segmentos"
+	seg_box.add_theme_constant_override("separation", 3)
+	hbox.add_child(seg_box)
+
+	var v_clamped: int = clampi(valor, 0, maximo)
+	for i: int in range(maximo):
+		var blk: Panel = Panel.new()
+		blk.custom_minimum_size = Vector2(13.0, 14.0)
+		blk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb_blk: StyleBoxFlat = StyleBoxFlat.new()
+		sb_blk.set_corner_radius_all(2)
+		if i < v_clamped:
+			sb_blk.bg_color = cor_ativa
+			sb_blk.border_color = Color(1.0, 0.94, 0.78, 0.75)
+			sb_blk.set_border_width_all(1)
+		else:
+			sb_blk.bg_color = Color(0.14, 0.14, 0.13, 0.88)
+			sb_blk.border_color = Color(0.32, 0.30, 0.26, 0.65)
+			sb_blk.set_border_width_all(1)
+		blk.add_theme_stylebox_override("panel", sb_blk)
+		seg_box.add_child(blk)
+
+	return panel
+
+
+func atualizar_barra_relogio_segmentada(panel: PanelContainer, titulo: String, valor: int, maximo: int, cor_ativa: Color) -> void:
+	if panel == null:
+		return
+	var lbl_tit: Label = panel.get_node_or_null("HBoxContainer/LblTitulo") as Label
+	if lbl_tit == null:
+		for c: Node in panel.get_children():
+			lbl_tit = c.get_node_or_null("LblTitulo") as Label
+			if lbl_tit != null:
+				break
+	if lbl_tit != null:
+		lbl_tit.text = "%s (%d/%d)" % [titulo, valor, maximo]
+
+	var seg_box: HBoxContainer = null
+	for c: Node in panel.get_children():
+		seg_box = c.get_node_or_null("Segmentos") as HBoxContainer
+		if seg_box != null:
+			break
+	if seg_box == null:
+		return
+
+	var v_clamped: int = clampi(valor, 0, maximo)
+	var idx: int = 0
+	for child: Node in seg_box.get_children():
+		if child is Panel:
+			var sb_blk: StyleBoxFlat = StyleBoxFlat.new()
+			sb_blk.set_corner_radius_all(2)
+			if idx < v_clamped:
+				sb_blk.bg_color = cor_ativa
+				sb_blk.border_color = Color(1.0, 0.94, 0.78, 0.75)
+				sb_blk.set_border_width_all(1)
+			else:
+				sb_blk.bg_color = Color(0.14, 0.14, 0.13, 0.88)
+				sb_blk.border_color = Color(0.32, 0.30, 0.26, 0.65)
+				sb_blk.set_border_width_all(1)
+			(child as Panel).add_theme_stylebox_override("panel", sb_blk)
+			idx += 1
 
 
 func aplicar_cor_barra(barra: ProgressBar, cor: Color) -> void:
@@ -173,41 +509,32 @@ func criar_painel_ninepatch(tamanho: Vector2) -> NinePatchRect:
 	return np
 
 
-func criar_moldura_retrato(tex_retrato: Texture2D, tamanho: float = 92.0) -> Control:
-	var holder: Control = Control.new()
-	holder.custom_minimum_size = Vector2(tamanho, tamanho)
+func criar_moldura_retrato(tex_retrato: Texture2D, tamanho: float = 76.0) -> Control:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.custom_minimum_size = Vector2(tamanho, tamanho)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
-	var fundo: ColorRect = ColorRect.new()
-	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fundo.offset_left = 8.0
-	fundo.offset_top = 8.0
-	fundo.offset_right = -8.0
-	fundo.offset_bottom = -8.0
-	fundo.color = Color(0.08, 0.11, 0.10, 1.0)
-	holder.add_child(fundo)
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.11, 0.10, 1.0)
+	sb.border_color = Color(0.78, 0.60, 0.28, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 2.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_right = 2.0
+	sb.content_margin_bottom = 2.0
+	frame.add_theme_stylebox_override("panel", sb)
 
 	var pic: TextureRect = TextureRect.new()
-	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pic.offset_left = 9.0
-	pic.offset_top = 9.0
-	pic.offset_right = -9.0
-	pic.offset_bottom = -9.0
+	pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.texture = tex_retrato
-	holder.add_child(pic)
+	frame.add_child(pic)
 
-	var moldura: NinePatchRect = NinePatchRect.new()
-	moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var m_tex: Texture2D = _carregar_tex(KIT_DIR + "moldura_retrato.png")
-	if m_tex != null:
-		moldura.texture = m_tex
-		moldura.patch_margin_left = 48
-		moldura.patch_margin_top = 48
-		moldura.patch_margin_right = 48
-		moldura.patch_margin_bottom = 48
-	holder.add_child(moldura)
-	return holder
+	return frame
 
 
 func conectar_sons_recursivo(no: Node) -> void:

@@ -83,7 +83,7 @@ anchor_right = 1.0
 offset_left = 12.0
 offset_top = 8.0
 offset_right = -12.0
-offset_bottom = 72.0
+offset_bottom = 70.0
 grow_horizontal = 2
 
 [node name="HBox" type="HBoxContainer" parent="TopHUD"]
@@ -93,6 +93,7 @@ alignment = 1
 
 [node name="ResMantimentos" type="HBoxContainer" parent="TopHUD/HBox"]
 layout_mode = 2
+tooltip_text = "Mantimentos: sustenta a aldeia, permite consagrar guerreiros e expandir o Bando."
 theme_override_constants/separation = 5
 
 [node name="Icon" type="TextureRect" parent="TopHUD/HBox/ResMantimentos"]
@@ -110,6 +111,7 @@ text = "24"
 
 [node name="ResBotanica" type="HBoxContainer" parent="TopHUD/HBox"]
 layout_mode = 2
+tooltip_text = "Botânica: ervas e raízes usadas para cura, cataplasmas, veneno curare e pesquisas botânicas."
 theme_override_constants/separation = 5
 
 [node name="Icon" type="TextureRect" parent="TopHUD/HBox/ResBotanica"]
@@ -127,6 +129,7 @@ text = "18"
 
 [node name="ResEspolio" type="HBoxContainer" parent="TopHUD/HBox"]
 layout_mode = 2
+tooltip_text = "Espólio Colonial: ferro e pólvora tomados dos invasores para forjar armas na Oca das Armas."
 theme_override_constants/separation = 5
 
 [node name="Icon" type="TextureRect" parent="TopHUD/HBox/ResEspolio"]
@@ -144,6 +147,7 @@ text = "8"
 
 [node name="ResHarmonia" type="HBoxContainer" parent="TopHUD/HBox"]
 layout_mode = 2
+tooltip_text = "Harmonia: vínculo espiritual usado em rituais do Pajé, Espíritos-Guia e alianças tribais."
 theme_override_constants/separation = 5
 
 [node name="Icon" type="TextureRect" parent="TopHUD/HBox/ResHarmonia"]
@@ -162,26 +166,93 @@ text = "30"
 [node name="LblClocks" type="Label" parent="TopHUD/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
-theme_override_font_sizes/font_size = 14
-text = "Dia 1 (Chuvas) | Colonial: 2/10 | Fúria: 1/10"
+theme_override_colors/font_color = Color(0.95, 0.90, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "Dia 1 (Chuvas) · Travessias: 0/15"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnDescansar" type="Button" parent="TopHUD/HBox"]
-custom_minimum_size = Vector2(118, 36)
+custom_minimum_size = Vector2(124, 38)
 layout_mode = 2
+tooltip_text = "Avança 1 dia na aldeia para recuperar Vitalidade, Cansaço e Abalo Espiritual."
 text = "DESCANSAR"
 
 [node name="BtnSalvar" type="Button" parent="TopHUD/HBox"]
-custom_minimum_size = Vector2(92, 36)
+custom_minimum_size = Vector2(96, 38)
 layout_mode = 2
 text = "SALVAR"
 
 [node name="BtnMenu" type="Button" parent="TopHUD/HBox"]
-custom_minimum_size = Vector2(84, 36)
+custom_minimum_size = Vector2(88, 38)
 layout_mode = 2
 text = "MENU"
+
+[node name="ClocksBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 76.0
+offset_right = -20.0
+offset_bottom = 114.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PajeGuideBanner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -108.0
+offset_right = 640.0
+offset_bottom = -18.0
+grow_vertical = 0
+
+[node name="HBox" type="HBoxContainer" parent="PajeGuideBanner"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PortraitSlot" type="Control" parent="PajeGuideBanner/HBox"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="VBox" type="VBoxContainer" parent="PajeGuideBanner/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="LblSpeaker" type="Label" parent="PajeGuideBanner/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pajé Aruã · Orientação"
+
+[node name="LblTexto" type="Label" parent="PajeGuideBanner/HBox/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Os invasores montaram acampamento na margem oeste. Parta pela canoa para iniciar nossa primeira travessia."
+autowrap_mode = 3
+
+[node name="BtnPartirCanoa" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -336.0
+offset_top = -76.0
+offset_right = -22.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Abrir o Mapa Regional e escolher a próxima Travessia."
+text = "PARTIR PELA CANOA · MAPA"
 
 [node name="ModalDim" type="ColorRect" parent="."]
 visible = false
@@ -191,7 +262,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.01, 0.02, 0.02, 0.68)
+color = Color(0.01, 0.02, 0.02, 0.72)
 
 [node name="ModalPanel" type="PanelContainer" parent="ModalDim"]
 layout_mode = 1
@@ -200,10 +271,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -470.0
-offset_top = -280.0
-offset_right = 470.0
-offset_bottom = 280.0
+offset_left = -480.0
+offset_top = -305.0
+offset_right = 480.0
+offset_bottom = 305.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -216,7 +287,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="VBox" type="VBoxContainer" parent="ModalDim/ModalPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="ModalDim/ModalPanel/Margin/VBox"]
 layout_mode = 2
@@ -231,18 +302,29 @@ stretch_mode = 5
 [node name="ModalTitle" type="Label" parent="ModalDim/ModalPanel/Margin/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.96, 0.86, 0.62, 1)
+theme_override_colors/font_color = Color(0.98, 0.88, 0.60, 1)
 theme_override_font_sizes/font_size = 20
 text = "ESTRUTURA"
 
 [node name="BtnFechar" type="Button" parent="ModalDim/ModalPanel/Margin/VBox/Header"]
-custom_minimum_size = Vector2(104, 40)
+custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 text = "FECHAR"
+
+[node name="ObjectiveBar" type="PanelContainer" parent="ModalDim/ModalPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="LblObjective" type="Label" parent="ModalDim/ModalPanel/Margin/VBox/ObjectiveBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90, 0.87, 0.76, 1)
+theme_override_font_sizes/font_size = 14
+text = "Objetivo da estrutura."
+autowrap_mode = 3
 
 [node name="Scroll" type="ScrollContainer" parent="ModalDim/ModalPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="ModalBody" type="VBoxContainer" parent="ModalDim/ModalPanel/Margin/VBox/Scroll"]
 layout_mode = 2
@@ -258,9 +340,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -380.0
-offset_top = -54.0
+offset_top = -148.0
 offset_right = 380.0
-offset_bottom = -18.0
+offset_bottom = -112.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1.0, 0.94, 0.72, 1)
